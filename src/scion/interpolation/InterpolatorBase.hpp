@@ -2,8 +2,10 @@
 #define NJOY_SCION_INTERPOLATION_INTERPOLATORBASE
 
 // system includes
+#include <utility>
 
 // other includes
+#include "scion/interpolation/InterpolationType.hpp"
 
 namespace njoy {
 namespace scion {
@@ -21,6 +23,14 @@ namespace interpolation {
   public:
 
     /* methods */
+
+    /**
+     *  @brief Return the interpolation type
+     */
+    static constexpr InterpolationType type() noexcept {
+
+      return Derived::enumerator();
+    }
 
     /**
      *  @brief Perform interpolation on x,y tabulated data

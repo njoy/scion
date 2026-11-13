@@ -24,6 +24,14 @@ namespace interpolation {
     /* interface implementation functions */
 
     /**
+     *  @brief Return the interpolation type
+     */
+    static constexpr InterpolationType enumerator() noexcept {
+
+      return InterpolationType::LinearLog;
+    }
+
+    /**
      *  @brief Perform linear-logarithmic interpolation (y is linear in ln(x))
      *
      *  @param[in] x        the value of x
@@ -44,6 +52,7 @@ namespace interpolation {
 
   public:
 
+    using InterpolatorBase::type;
     using InterpolatorBase::operator();
   };
 
