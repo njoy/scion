@@ -39,7 +39,7 @@ SCENARIO( "LinearLinearTable" ) {
 
       THEN( "a LinearLinearTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LinearLinear == chunk.interpolation() );
+        CHECK( InterpolationType::LinearLinear == chunk.type() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
@@ -160,7 +160,7 @@ SCENARIO( "LinearLinearTable" ) {
 
       THEN( "a LinearLinearTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LinearLinear == chunk.interpolation() );
+        CHECK( InterpolationType::LinearLinear == chunk.type() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );

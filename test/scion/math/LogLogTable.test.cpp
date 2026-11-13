@@ -44,7 +44,7 @@ SCENARIO( "LogLogTable" ) {
 
       THEN( "a LogLogTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LogLog == chunk.interpolation() );
+        CHECK( InterpolationType::LogLog == chunk.type() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
@@ -251,7 +251,7 @@ SCENARIO( "LogLogTable" ) {
 
       THEN( "a LogLogTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LogLog == chunk.interpolation() );
+        CHECK( InterpolationType::LogLog == chunk.type() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
