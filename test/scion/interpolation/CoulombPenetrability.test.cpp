@@ -19,6 +19,12 @@ SCENARIO( "CoulombPenetrability" ) {
 
       interpolation::CoulombPenetrability interpolator{};
 
+      THEN( "the interpolator has a type that is a compile constant" ) {
+
+        STATIC_REQUIRE( interpolation::InterpolationType::CoulombPenetrability == interpolation::CoulombPenetrability::type() );
+        CHECK( interpolation::InterpolationType::CoulombPenetrability == interpolator.type() );
+      }
+
       THEN( "the interpolation is performed correctly" ) {
 
         double xLeft = 2.0;

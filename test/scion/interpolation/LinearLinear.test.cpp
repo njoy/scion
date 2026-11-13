@@ -19,6 +19,12 @@ SCENARIO( "LinearLinear" ) {
 
       interpolation::LinearLinear interpolator{};
 
+      THEN( "the interpolator has a type that is a compile constant" ) {
+
+        STATIC_REQUIRE( interpolation::InterpolationType::LinearLinear == interpolation::LinearLinear::type() );
+        CHECK( interpolation::InterpolationType::LinearLinear == interpolator.type() );
+      }
+
       THEN( "the interpolation is performed correctly" ) {
 
         double xLeft = 1.0;

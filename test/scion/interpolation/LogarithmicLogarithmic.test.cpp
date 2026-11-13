@@ -19,6 +19,12 @@ SCENARIO( "LogarithmicLogarithmic" ) {
 
       interpolation::LogarithmicLogarithmic interpolator{};
 
+      THEN( "the interpolator has a type that is a compile constant" ) {
+
+        STATIC_REQUIRE( interpolation::InterpolationType::LogLog == interpolation::LogarithmicLogarithmic::type() );
+        CHECK( interpolation::InterpolationType::LogLog == interpolator.type() );
+      }
+
       THEN( "the interpolation is performed correctly" ) {
 
         double xLeft = 1.0;

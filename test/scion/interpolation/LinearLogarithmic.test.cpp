@@ -20,6 +20,12 @@ SCENARIO( "LinearLogarithmic" ) {
 
       interpolation::LinearLogarithmic interpolator{};
 
+      THEN( "the interpolator has a type that is a compile constant" ) {
+
+        STATIC_REQUIRE( interpolation::InterpolationType::LinearLog == interpolation::LinearLogarithmic::type() );
+        CHECK( interpolation::InterpolationType::LinearLog == interpolator.type() );
+      }
+
       THEN( "the interpolation is performed correctly" ) {
 
         double xLeft = 1.0;

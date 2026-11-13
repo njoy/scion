@@ -19,6 +19,12 @@ SCENARIO( "Histogram" ) {
 
       interpolation::Histogram interpolator{};
 
+      THEN( "the interpolator has a type that is a compile constant" ) {
+
+        STATIC_REQUIRE( interpolation::InterpolationType::Histogram == interpolation::Histogram::type() );
+        CHECK( interpolation::InterpolationType::Histogram == interpolator.type() );
+      }
+
       THEN( "the interpolation is performed correctly" ) {
 
         double xLeft = 1.0;
