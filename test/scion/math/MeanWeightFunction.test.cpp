@@ -101,6 +101,25 @@ SCENARIO( "MeanWeightFunction" ) {
         CHECK_THAT( 11.75, WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 4. ), LinLinPanel( 1., 4. ) ) ) );
         CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 4. ), LinLinPanel( 1., 4. ) ) ) );
       } // THEN
+
+      THEN( "overrides with 2 panels work as intended" ) {
+
+        // histogram simplification
+        CHECK_THAT( 4., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 4. ), LinLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 4., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 4. ), HistogramPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 4., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 563.4270027081915, WithinRel( weight.integral( 2., 7., HistogramPanel( 1., 4. ), CoulombPanel( 10., 30., 0.3 ) ), 1e-12 ) );
+        CHECK_THAT( 563.4270027081915, WithinRel( weight.integral( 2., 7., CoulombPanel( 10., 30., 0.3 ), HistogramPanel( 1., 4. ) ), 1e-12 ) );
+        CHECK_THAT( 563.4270027081915, WithinRel( weight.integral( 2., 7., CoulombPanel( 10., 30., 0.3 ) ), 1e-12 ) );
+
+        // log-lin simplification
+        CHECK_THAT( 9.229603147196709, WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 4. ), LogLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 9.229603147196709, WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 16. ) ) ) );
+
+        // log-log simplification
+        CHECK_THAT( 10.5, WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 4. ), LogLogPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 10.5, WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 16. ) ) ) );
+      } // THEN
     } // WHEN
   } // GIVEN
 } // SCENARIO
