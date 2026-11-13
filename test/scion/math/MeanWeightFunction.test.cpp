@@ -5,10 +5,22 @@ using Catch::Matchers::WithinRel;
 
 // what we are testing
 #include "scion/math/MeanWeightFunction.hpp"
+#include "scion/interpolation/Histogram.hpp"
+#include "scion/interpolation/LinearLinear.hpp"
+#include "scion/interpolation/LinearLogarithmic.hpp"
+#include "scion/interpolation/LogarithmicLinear.hpp"
+#include "scion/interpolation/LogarithmicLogarithmic.hpp"
+#include "scion/interpolation/CoulombPenetrability.hpp"
 
 // convenience typedefs
 using namespace njoy::scion;
 using MeanWeightFunction = math::MeanWeightFunction< double >;
+using HistogramPanel = interpolation::Panel< interpolation::Histogram, double, double >;
+using LinLinPanel = interpolation::Panel< interpolation::LinearLinear, double, double >;
+using LinLogPanel = interpolation::Panel< interpolation::LinearLogarithmic, double, double >;
+using LogLinPanel = interpolation::Panel< interpolation::LogarithmicLinear, double, double >;
+using LogLogPanel = interpolation::Panel< interpolation::LogarithmicLogarithmic, double, double >;
+using CoulombPanel = interpolation::Panel< interpolation::CoulombPenetrability, double, double >;
 
 SCENARIO( "MeanWeightFunction" ) {
 
@@ -40,14 +52,14 @@ SCENARIO( "MeanWeightFunction" ) {
 
       THEN( "integration with histogram interpolation can be performed" ) {
 
-        CHECK_THAT( 1.5, WithinRel( weight.integrateHistogram( 1., 2., 1., 4. ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integrateHistogram( 1., 1., 1., 4. ) ) );
+        CHECK_THAT( 1.5, WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-lin interpolation can be performed" ) {
 
-        CHECK_THAT( 4., WithinRel( weight.integrateLinearLinear( 1., 2., 1., 4. ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integrateLinearLinear( 1., 1., 1., 4. ) ) );
+        CHECK_THAT( 4., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-log interpolation can be performed" ) {
@@ -55,8 +67,8 @@ SCENARIO( "MeanWeightFunction" ) {
         // this value was calculated using Wolfram Alpha using this command:
         // "integrate x ( 1 + 3 / ln(2) * ln(x) ) dx between 1 and 2"
         // it was verified using Gauss-Legendre 64 quadrature as well
-        CHECK_THAT( 4.2539361579999, WithinRel( weight.integrateLinearLogarithmic( 1., 2., 1., 4. ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integrateLinearLogarithmic( 1., 1., 1., 4. ) ) );
+        CHECK_THAT( 4.2539361579999, WithinRel( weight.integral( 1., 2., LinLogPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLogPanel( 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-lin interpolation can be performed" ) {
@@ -64,8 +76,8 @@ SCENARIO( "MeanWeightFunction" ) {
         // this value was calculated using Wolfram Alpha using this command:
         // "integrate x exp( ln(4) (x-1) ) dx between 1 and 2"
         // it was verified using Gauss-Legendre 64 quadrature as well
-        CHECK_THAT( 3.48840590735717, WithinRel( weight.integrateLogarithmicLinear( 1., 2., 1., 4. ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integrateLogarithmicLinear( 1., 1., 1., 4. ) ) );
+        CHECK_THAT( 3.48840590735717, WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LogLinPanel( 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-log interpolation can be performed" ) {
@@ -73,8 +85,21 @@ SCENARIO( "MeanWeightFunction" ) {
         // this value was calculated using Wolfram Alpha using this command:
         // "integrate x exp( ln(4)/ln(2) ln(x) ) dx between 1 and 2"
         // it was verified using Gauss-Legendre 64 quadrature as well
-        CHECK_THAT( 3.75, WithinRel( weight.integrateLogarithmicLogarithmic( 1., 2., 1., 4. ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integrateLogarithmicLogarithmic( 1., 1., 1., 4. ) ) );
+        CHECK_THAT( 3.75, WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LogLogPanel( 1., 4. ) ) ) );
+      } // THEN
+
+      THEN( "integration with coulomb interpolation can be performed" ) {
+
+        // test values taken from integration::coulombMean
+        CHECK_THAT( 563.4270027081915, WithinRel( weight.integral( 2., 7., CoulombPanel( 10., 30., 0.3 ) ), 1e-12 ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 2., 2., CoulombPanel( 10., 30., 0.3 ) ) ) );
+      } // THEN
+
+      THEN( "integration with multiple panels can be performed" ) {
+
+        CHECK_THAT( 11.75, WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 4. ), LinLinPanel( 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 4. ), LinLinPanel( 1., 4. ) ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
