@@ -68,6 +68,7 @@ add_cpp_test( scion.interpolation.LinearLogarithmic         scion/interpolation/
 add_cpp_test( scion.interpolation.LogarithmicLinear         scion/interpolation/LogarithmicLinear.test.cpp )
 add_cpp_test( scion.interpolation.LogarithmicLogarithmic    scion/interpolation/LogarithmicLogarithmic.test.cpp )
 add_cpp_test( scion.interpolation.CoulombPenetrability      scion/interpolation/CoulombPenetrability.test.cpp )
+add_cpp_test( scion.interpolation.Panel                     scion/interpolation/Panel.test.cpp )
 add_cpp_test( scion.linearisation.Lineariser                scion/linearisation/Lineariser.test.cpp )
 add_cpp_test( scion.linearisation.MidpointSplit             scion/linearisation/MidpointSplit.test.cpp )
 add_cpp_test( scion.linearisation.AbsoluteErrorSplit        scion/linearisation/AbsoluteErrorSplit.test.cpp )
