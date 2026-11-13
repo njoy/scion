@@ -27,17 +27,17 @@ namespace math {
              typename YContainer = std::vector< Y > >
   class CoulombPenetrabilityTable :
     public SingleTableBase< CoulombPenetrabilityTable< X, Y, XContainer, YContainer >,
-                            X, Y, XContainer, YContainer > {
+                            interpolation::CoulombPenetrability, X, Y, XContainer, YContainer > {
 
     /* friend declarations */
 
     friend class SingleTableBase< CoulombPenetrabilityTable< X, Y, XContainer, YContainer >,
-                                  X, Y, XContainer, YContainer >;
+                                  interpolation::CoulombPenetrability, X, Y, XContainer, YContainer >;
 
     /* type aliases */
 
     using Parent = SingleTableBase< CoulombPenetrabilityTable< X, Y, XContainer, YContainer >,
-                                    X, Y, XContainer, YContainer >;
+                                    interpolation::CoulombPenetrability, X, Y, XContainer, YContainer >;
 
     /* fields */
 
@@ -60,14 +60,6 @@ namespace math {
     /* interface implementation functions */
 
     /**
-     *  @brief Return the interpolation type
-     */
-    static constexpr interpolation::InterpolationType type() noexcept {
-
-      return interpolation::InterpolationType::CoulombPenetrability;
-    }
-
-    /**
      *  @brief Interpolate
      *
      *  @param[in] x        the value of x
@@ -78,12 +70,16 @@ namespace math {
      */
     Y interpolate( const X& x,
                    const X& xLeft, const X& xRight,
-                   const Y& yLeft, const Y& yRight ) const {
+                   const Y& yLeft, const Y& yRight ) const noexcept {
 
-      return interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, this->threshold() );
+      return InterpolatorType{}( x, xLeft, xRight, yLeft, yRight, this->threshold() );
     }
 
   public:
+
+    /* type aliases */
+
+    using typename Parent::InterpolatorType;
 
     /* constructor */
 
@@ -116,7 +112,7 @@ namespace math {
       return this->threshold_;
     }
 
-    using Parent::interpolation;
+    using Parent::type;
     using Parent::x;
     using Parent::y;
     using Parent::numberPoints;
