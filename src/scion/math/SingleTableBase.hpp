@@ -137,6 +137,9 @@ namespace math {
     /**
      *  @brief Interpolate
      *
+     *  This function cannot be static constexpr because of the Coulomb penetrability
+     *  interpolation.
+     *
      *  @param[in] x        the value of x
      *  @param[in] xLeft    the left value on the x interval
      *  @param[in] xRight   the right value on the x interval

@@ -44,6 +44,8 @@ SCENARIO( "LinearLogTable" ) {
 
       THEN( "a LinearLogTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::LinearLog
+                        == LinearLogTable< double >::interpolation() );
         CHECK( InterpolationType::LinearLog == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
@@ -233,6 +235,8 @@ SCENARIO( "LinearLogTable" ) {
 
       THEN( "a LinearLogTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::LinearLog
+                        == LinearLogTable< double, double, View, View >::interpolation() );
         CHECK( InterpolationType::LinearLog == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );

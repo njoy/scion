@@ -17,7 +17,8 @@ namespace math {
    *  @class
    *  @brief Base class for x,f(y) tabulated data using a single interpolation region
    */
-  template < typename Derived, typename X, typename F,
+  template < typename Derived, typename Interpolator,
+             typename X, typename F,
              typename XContainer = std::vector< X >,
              typename FContainer = std::vector< F > >
   class SingleTableFunctionBase :
@@ -100,16 +101,41 @@ namespace math {
       }
     }
 
+    /* methods */
+
+    /**
+     *  @brief Interpolate
+     *
+     *  @param[in] x        the value of x
+     *  @param[in] y        the value of y
+     *  @param[in] xLeft    the left value on the x interval
+     *  @param[in] xRight   the right value on the x interval
+     *  @param[in] fLeft    the left function on the y axis
+     *  @param[in] fRight   the right function on the y axis
+     */
+    template < typename Y, typename FLeft, typename FRight = FLeft,
+               typename Z = decltype( std::declval< FLeft >()( std::declval< Y >() ) ) >
+    static constexpr Z interpolate( const X& x, const Y& y,
+                                    const X& xLeft, const X& xRight,
+                                    const FLeft& fLeft, const FRight& fRight ) noexcept {
+
+      return Interpolator{}( x, y, xLeft, xRight, fLeft, fRight );
+    }
+
   public:
+
+    /* type aliases */
+
+    using InterpolatorType = Interpolator;
 
     /* methods */
 
     /**
      *  @brief Return the interpolation type
      */
-    constexpr interpolation::InterpolationType interpolation() const noexcept {
+    static constexpr interpolation::InterpolationType interpolation() noexcept {
 
-      return static_cast< const Derived* >( this )->type();
+      return Interpolator::type();
     }
 
     /**

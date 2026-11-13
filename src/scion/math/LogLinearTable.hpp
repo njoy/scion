@@ -5,7 +5,6 @@
 #include <vector>
 
 // other includes
-#include "scion/interpolation/InterpolationType.hpp"
 #include "scion/interpolation/LogarithmicLinear.hpp"
 #include "scion/integration/integral.hpp"
 #include "scion/integration/cumulativeIntegral.hpp"
