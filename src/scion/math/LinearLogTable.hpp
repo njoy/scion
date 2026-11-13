@@ -74,7 +74,7 @@ namespace math {
 
     /* methods */
 
-    using Parent::type;
+    using Parent::interpolation;
     using Parent::x;
     using Parent::y;
     using Parent::numberPoints;

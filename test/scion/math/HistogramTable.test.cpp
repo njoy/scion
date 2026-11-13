@@ -39,7 +39,7 @@ SCENARIO( "HistogramTable" ) {
 
       THEN( "a HistogramTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::Histogram == chunk.type() );
+        CHECK( InterpolationType::Histogram == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
@@ -171,7 +171,7 @@ SCENARIO( "HistogramTable" ) {
 
       THEN( "a HistogramTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::Histogram == chunk.type() );
+        CHECK( InterpolationType::Histogram == chunk.interpolation() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );

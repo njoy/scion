@@ -44,7 +44,7 @@ SCENARIO( "LogLinearTable" ) {
 
       THEN( "a LogLinearTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LogLinear == chunk.type() );
+        CHECK( InterpolationType::LogLinear == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
@@ -225,7 +225,7 @@ SCENARIO( "LogLinearTable" ) {
 
       THEN( "a LogLinearTable can be constructed and members can be tested" ) {
 
-        CHECK( InterpolationType::LogLinear == chunk.type() );
+        CHECK( InterpolationType::LogLinear == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );

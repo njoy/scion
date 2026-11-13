@@ -16,7 +16,7 @@ class Test_scion_math_LogLogTable( unittest.TestCase ) :
         def verify_chunk( self, chunk ) :
 
             # verify content
-            self.assertEqual( InterpolationType.LogLog, chunk.type )
+            self.assertEqual( InterpolationType.LogLog, chunk.interpolation )
             self.assertEqual( 4, chunk.number_points )
             self.assertEqual( 4, len( chunk.x ) )
             self.assertEqual( 4, len( chunk.y ) )

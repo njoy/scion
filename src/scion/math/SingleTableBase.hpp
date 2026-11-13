@@ -23,7 +23,8 @@ namespace math {
    *  This base class provides the common interface for single region
    *  interpolation data such as the LinearLinearTable, LogLogTable, etc.
    */
-  template < typename Derived, typename Interpolator, typename X, typename Y,
+  template < typename Derived, typename Interpolator,
+             typename X, typename Y,
              typename XContainer = std::vector< X >,
              typename YContainer = std::vector< Y > >
   class SingleTableBase : public OneDimensionalFunctionBase< Derived, X, Y > {
@@ -160,7 +161,7 @@ namespace math {
     /**
      *  @brief Return the interpolation type
      */
-    static constexpr interpolation::InterpolationType type() noexcept {
+    static constexpr interpolation::InterpolationType interpolation() noexcept {
 
       return Interpolator::type();
     }
