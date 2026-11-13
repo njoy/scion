@@ -256,9 +256,9 @@ void addStandardSingleInterpolationTableDefinitions( PythonClass& component ) {
   component
   .def_property_readonly(
 
-    "interpolation",
+    "type",
     [] ( const Component& self ) -> decltype(auto)
-       { return self.interpolation(); },
+       { return self.type(); },
     "The interpolation type"
   )
   .def_property_readonly(

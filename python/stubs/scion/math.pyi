@@ -400,11 +400,6 @@ class CoulombPenetrabilityTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -418,6 +413,11 @@ class CoulombPenetrabilityTable:
     def threshold(self) -> float:
         """
         The reaction threshold
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
@@ -559,11 +559,6 @@ class HistogramTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -572,6 +567,11 @@ class HistogramTable:
     def number_points(self) -> int:
         """
         The y values of the table
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
@@ -1000,11 +1000,6 @@ class LinearLinearTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -1013,6 +1008,11 @@ class LinearLinearTable:
     def number_points(self) -> int:
         """
         The y values of the table
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
@@ -1075,11 +1075,6 @@ class LinearLogTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -1088,6 +1083,11 @@ class LinearLogTable:
     def number_points(self) -> int:
         """
         The y values of the table
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
@@ -1150,11 +1150,6 @@ class LogLinearTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -1163,6 +1158,11 @@ class LogLinearTable:
     def number_points(self) -> int:
         """
         The y values of the table
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
@@ -1225,11 +1225,6 @@ class LogLogTable:
             convergence    the linearisation convergence criterion (default 0.1 %)
         """
     @property
-    def interpolation(self) -> scion.interpolation.InterpolationType:
-        """
-        The interpolation type
-        """
-    @property
     def lower_limit(self) -> float:
         """
         The lower limit of the domain
@@ -1238,6 +1233,11 @@ class LogLogTable:
     def number_points(self) -> int:
         """
         The y values of the table
+        """
+    @property
+    def type(self) -> scion.interpolation.InterpolationType:
+        """
+        The interpolation type
         """
     @property
     def upper_limit(self) -> float:
