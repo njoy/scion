@@ -140,18 +140,15 @@ namespace math {
     /**
      *  @brief Interpolate
      *
-     *  This function cannot be static constexpr because of the Coulomb penetrability
-     *  interpolation.
-     *
      *  @param[in] x        the value of x
      *  @param[in] xLeft    the left value on the x interval
      *  @param[in] xRight   the right value on the x interval
      *  @param[in] yLeft    the left value on the y interval
      *  @param[in] yRight   the right value on the y interval
      */
-    Y interpolate( const X& x,
-                   const X& xLeft, const X& xRight,
-                   const Y& yLeft, const Y& yRight ) const noexcept {
+    static constexpr Y interpolate( const X& x,
+                                    const X& xLeft, const X& xRight,
+                                    const Y& yLeft, const Y& yRight ) noexcept {
 
       return Interpolator{}( x, xLeft, xRight, yLeft, yRight );
     }
@@ -162,8 +159,8 @@ namespace math {
      *  @param[in] yLeft    the left value on the y interval
      *  @param[in] yRight   the right value on the y interval
      */
-    interpolation::Panel< Interpolator, X, Y >
-    panel( const Y& yLeft, const Y& yRight ) const noexcept {
+    static constexpr interpolation::Panel< Interpolator, X, Y >
+    panel( const Y& yLeft, const Y& yRight ) noexcept {
 
       return interpolation::Panel< Interpolator, X, Y >( yLeft, yRight );
     }
