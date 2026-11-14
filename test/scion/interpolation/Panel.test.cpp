@@ -58,6 +58,7 @@ SCENARIO( "Panel" ) {
         auto subpanel = panel.subpanel( a, b, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
         CHECK_THAT( 1., WithinRel( subpanel.right() ) );
+        CHECK_THAT( panel( 1.5, xLeft, xRight ), WithinRel( subpanel( 1.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
@@ -105,6 +106,7 @@ SCENARIO( "Panel" ) {
         auto subpanel = panel.subpanel( a, b, xLeft, xRight );
         CHECK_THAT( 1.75, WithinRel( subpanel.left() ) );
         CHECK_THAT( 3.25, WithinRel( subpanel.right() ) );
+        CHECK_THAT( panel( 1.5, xLeft, xRight ), WithinRel( subpanel( 1.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
@@ -152,6 +154,7 @@ SCENARIO( "Panel" ) {
         auto subpanel = panel.subpanel( a, b, xLeft, xRight );
         CHECK_THAT( 1.965784284662087, WithinRel( subpanel.left() ) );
         CHECK_THAT( 3.422064766172813, WithinRel( subpanel.right() ) );
+        CHECK_THAT( panel( 1.5, xLeft, xRight ), WithinRel( subpanel( 1.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
@@ -199,6 +202,7 @@ SCENARIO( "Panel" ) {
         auto subpanel = panel.subpanel( a, b, xLeft, xRight );
         CHECK_THAT( 1.414213562373095, WithinRel( subpanel.left() ) );
         CHECK_THAT( 2.828427124746190, WithinRel( subpanel.right() ) );
+        CHECK_THAT( panel( 1.5, xLeft, xRight ), WithinRel( subpanel( 1.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
@@ -246,6 +250,7 @@ SCENARIO( "Panel" ) {
         auto subpanel = panel.subpanel( a, b, xLeft, xRight );
         CHECK_THAT( 1.5625, WithinRel( subpanel.left() ) );
         CHECK_THAT( 3.0625, WithinRel( subpanel.right() ) );
+        CHECK_THAT( panel( 1.5, xLeft, xRight ), WithinRel( subpanel( 1.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 1., WithinRel( subpanel.left() ) );
@@ -295,6 +300,7 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 17.735176446201578, WithinRel( subpanel.left() ) );
         CHECK_THAT( 27.658122472732494, WithinRel( subpanel.right() ) );
         CHECK_THAT( 0.3, WithinRel( subpanel.threshold() ) );
+        CHECK_THAT( panel( 4.5, xLeft, xRight ), WithinRel( subpanel( 4.5, a, b) ) );
 
         subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
         CHECK_THAT( 10., WithinRel( subpanel.left() ) );
