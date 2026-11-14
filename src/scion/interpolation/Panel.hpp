@@ -21,8 +21,10 @@ namespace interpolation {
 
     /* fields */
 
-    Y left_;
-    Y right_;
+    X xleft_;
+    X xright_;
+    Y yleft_;
+    Y yright_;
 
   public:
 
@@ -43,11 +45,14 @@ namespace interpolation {
     /**
      *  @brief Constructor
      *
+     *  @param[in] xLeft    the left value on the x interval
+     *  @param[in] xRight   the right value on the x interval
      *  @param[in] yLeft    the left value on the y interval
      *  @param[in] yRight   the right value on the y interval
      */
-    constexpr Panel( Y yLeft, Y yRight ) :
-      left_( std::move( yLeft ) ), right_( std::move( yRight ) ) {}
+    constexpr Panel( X xLeft, X xRight, Y yLeft, Y yRight ) :
+      xleft_( std::move( xLeft ) ), xright_( std::move( xRight ) ),
+      yleft_( std::move( yLeft ) ), yright_( std::move( yRight ) ) {}
 
     /* methods */
 
@@ -60,45 +65,67 @@ namespace interpolation {
     }
 
     /**
+     *  @brief Return the left value on the x interval
+     */
+    const X& xLeft() const noexcept {
+
+      return this->xleft_;
+    }
+
+    /**
+     *  @brief Return the right value on the x interval
+     */
+    const X& xRight() const noexcept {
+
+      return this->xright_;
+    }
+
+    /**
      *  @brief Return the left value on the y interval
      */
-    const Y& left() const noexcept {
+    const Y& yLeft() const noexcept {
 
-      return this->left_;
+      return this->yleft_;
     }
 
     /**
      *  @brief Return the right value on the y interval
      */
-    const Y& right() const noexcept {
+    const Y& yRight() const noexcept {
 
-      return this->right_;
+      return this->yright_;
     }
 
     /**
      *  @brief Perform interpolation over the panel
      *
      *  @param[in] x        the value of x
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
      */
-    Y operator()( const X& x, const X& xLeft, const X& xRight ) const noexcept {
+    Y operator()( const X& x ) const noexcept {
 
-      return Interpolator{}( x, xLeft, xRight, this->left(), this->right() );
-    }
+      //! @todo move the boundary logic to the interpolators themselves
+      //!       to fix the Gauss-Lobatto issue more cleanly
 
-    /**
-     *  @brief Create a subpanel
-     *
-     *  @param[in] a        the left value on the x subinterval (xLeft <= a)
-     *  @param[in] b        the right value on the x subinterval (b <= xRight)
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     */
-    Panel subpanel( const X& a, const X& b, const X& xLeft, const X& xRight ) const noexcept {
+      if constexpr ( Panel::type() == InterpolationType::Histogram ) {
 
-      return Panel( a == xLeft ? this->left() : this->operator()( a, xLeft, xRight ),
-                    b == xRight ? this->right() : this->operator()( b, xLeft, xRight ) );
+        // Gauss-Lobatto needs this to be constant (it samples the boundaries)
+        return this->yLeft();
+      }
+      else {
+
+        if ( x == this->xLeft() ) {
+
+          return this->yLeft();
+        }
+        else if ( x == this->xRight() ) {
+
+          return this->yRight();
+        }
+        else {
+
+          return Interpolator{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight() );
+        }
+      }
     }
   };
 
@@ -114,8 +141,10 @@ namespace interpolation {
 
     /* fields */
 
-    Y left_;
-    Y right_;
+    X xleft_;
+    X xright_;
+    Y yleft_;
+    Y yright_;
     X threshold_;
 
   public:
@@ -137,12 +166,15 @@ namespace interpolation {
     /**
      *  @brief Constructor
      *
+     *  @param[in] xLeft       the left value on the x interval
+     *  @param[in] xRight      the right value on the x interval
      *  @param[in] yLeft       the left value on the y interval
      *  @param[in] yRight      the right value on the y interval
      *  @param[in] threshold   the threshold value (threshold < xLeft)
      */
-    constexpr Panel( Y yLeft, Y yRight, X threshold ) :
-      left_( std::move( yLeft ) ), right_( std::move( yRight ) ),
+    constexpr Panel( X xLeft, X xRight, Y yLeft, Y yRight, X threshold ) :
+      xleft_( std::move( xLeft ) ), xright_( std::move( xRight ) ),
+      yleft_( std::move( yLeft ) ), yright_( std::move( yRight ) ),
       threshold_( std::move( threshold ) ) {}
 
     /* methods */
@@ -156,19 +188,35 @@ namespace interpolation {
     }
 
     /**
+     *  @brief Return the left value on the x interval
+     */
+    const X& xLeft() const noexcept {
+
+      return this->xleft_;
+    }
+
+    /**
+     *  @brief Return the right value on the x interval
+     */
+    const X& xRight() const noexcept {
+
+      return this->xright_;
+    }
+
+    /**
      *  @brief Return the left value on the y interval
      */
-    const Y& left() const noexcept {
+    const Y& yLeft() const noexcept {
 
-      return this->left_;
+      return this->yleft_;
     }
 
     /**
      *  @brief Return the right value on the y interval
      */
-    const Y& right() const noexcept {
+    const Y& yRight() const noexcept {
 
-      return this->right_;
+      return this->yright_;
     }
 
     /**
@@ -183,27 +231,24 @@ namespace interpolation {
      *  @brief Perform interpolation over the panel
      *
      *  @param[in] x        the value of x
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
      */
-    Y operator()( const X& x, const X& xLeft, const X& xRight ) const noexcept {
+    Y operator()( const X& x ) const noexcept {
 
-      return CoulombPenetrability{}( x, xLeft, xRight, this->left(), this->right(), this->threshold() );
-    }
+      //! @todo move the boundary logic to the interpolators themselves
 
-    /**
-     *  @brief Create a subpanel
-     *
-     *  @param[in] a        the left value on the x subinterval (xLeft <= a)
-     *  @param[in] b        the right value on the x subinterval (b <= xRight)
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     */
-    Panel subpanel( const X& a, const X& b, const X& xLeft, const X& xRight ) const noexcept {
+      if ( x == this->xLeft() ) {
 
-      return Panel( a == xLeft ? this->left() : this->operator()( a, xLeft, xRight ),
-                    b == xRight ? this->right() : this->operator()( b, xLeft, xRight ),
-                    this->threshold() );
+        return this->yLeft();
+      }
+      else if ( x == this->xRight() ) {
+
+        return this->yRight();
+      }
+      else {
+
+        return CoulombPenetrability{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight(),
+                                       this->threshold() );
+      }
     }
   };
 
