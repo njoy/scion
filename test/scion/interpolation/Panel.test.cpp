@@ -47,6 +47,22 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 1., WithinRel( panel( 1.5, xLeft, xRight ) ) );
         CHECK_THAT( 1., WithinRel( panel( 2.0, xLeft, xRight ) ) );
       } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 1.0;
+        double xRight = 2.0;
+        double a = 1.25;
+        double b = 1.75;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 1., WithinRel( subpanel.right() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 4., WithinRel( subpanel.right() ) );
+      } // THEN
     } // WHEN
   } // GIVEN
 
@@ -77,6 +93,22 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 1.0, WithinRel( panel( 1.0, xLeft, xRight ) ) );
         CHECK_THAT( 2.5, WithinRel( panel( 1.5, xLeft, xRight ) ) );
         CHECK_THAT( 4.0, WithinRel( panel( 2.0, xLeft, xRight ) ) );
+      } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 1.0;
+        double xRight = 2.0;
+        double a = 1.25;
+        double b = 1.75;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 1.75, WithinRel( subpanel.left() ) );
+        CHECK_THAT( 3.25, WithinRel( subpanel.right() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 4., WithinRel( subpanel.right() ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -109,6 +141,22 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 2.75488750216347, WithinRel( panel( 1.5, xLeft, xRight ) ) );
         CHECK_THAT( 4.0             , WithinRel( panel( 2.0, xLeft, xRight ) ) );
       } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 1.0;
+        double xRight = 2.0;
+        double a = 1.25;
+        double b = 1.75;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 1.965784284662087, WithinRel( subpanel.left() ) );
+        CHECK_THAT( 3.422064766172813, WithinRel( subpanel.right() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 4., WithinRel( subpanel.right() ) );
+      } // THEN
     } // WHEN
   } // GIVEN
 
@@ -139,6 +187,22 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 1.0, WithinRel( panel( 1.0, xLeft, xRight ) ) );
         CHECK_THAT( 2.0, WithinRel( panel( 1.5, xLeft, xRight ) ) );
         CHECK_THAT( 4.0, WithinRel( panel( 2.0, xLeft, xRight ) ) );
+      } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 1.0;
+        double xRight = 2.0;
+        double a = 1.25;
+        double b = 1.75;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 1.414213562373095, WithinRel( subpanel.left() ) );
+        CHECK_THAT( 2.828427124746190, WithinRel( subpanel.right() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 4., WithinRel( subpanel.right() ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -171,6 +235,22 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 2.25, WithinRel( panel( 1.5, xLeft, xRight ) ) );
         CHECK_THAT( 4.0 , WithinRel( panel( 2.0, xLeft, xRight ) ) );
       } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 1.0;
+        double xRight = 2.0;
+        double a = 1.25;
+        double b = 1.75;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 1.5625, WithinRel( subpanel.left() ) );
+        CHECK_THAT( 3.0625, WithinRel( subpanel.right() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 1., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 4., WithinRel( subpanel.right() ) );
+      } // THEN
     } // WHEN
   } // GIVEN
 
@@ -202,6 +282,24 @@ SCENARIO( "Panel" ) {
         CHECK_THAT( 10.0              , WithinRel( panel( 2.0, xLeft, xRight ) ) );
         CHECK_THAT( 26.437218001252052, WithinRel( panel( 5.0, xLeft, xRight ) ) );
         CHECK_THAT( 30.0              , WithinRel( panel( 7.0, xLeft, xRight ) ) );
+      } // THEN
+
+      THEN( "a subpanel can be extracted" ) {
+
+        double xLeft = 2.0;
+        double xRight = 7.0;
+        double a = 3.;
+        double b = 5.5;
+
+        auto subpanel = panel.subpanel( a, b, xLeft, xRight );
+        CHECK_THAT( 17.735176446201578, WithinRel( subpanel.left() ) );
+        CHECK_THAT( 27.658122472732494, WithinRel( subpanel.right() ) );
+        CHECK_THAT( 0.3, WithinRel( subpanel.threshold() ) );
+
+        subpanel = panel.subpanel( xLeft, xRight, xLeft, xRight );
+        CHECK_THAT( 10., WithinRel( subpanel.left() ) );
+        CHECK_THAT( 30., WithinRel( subpanel.right() ) );
+        CHECK_THAT( 0.3, WithinRel( subpanel.threshold() ) );
       } // THEN
     } // WHEN
   } // GIVEN

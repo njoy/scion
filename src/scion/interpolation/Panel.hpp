@@ -86,6 +86,20 @@ namespace interpolation {
 
       return Interpolator{}( x, xLeft, xRight, this->left(), this->right() );
     }
+
+    /**
+     *  @brief Create a subpanel
+     *
+     *  @param[in] a        the left value on the x subinterval (xLeft <= a)
+     *  @param[in] b        the right value on the x subinterval (b <= xRight)
+     *  @param[in] xLeft    the left value on the x interval
+     *  @param[in] xRight   the right value on the x interval
+     */
+    Panel subpanel( const X& a, const X& b, const X& xLeft, const X& xRight ) const noexcept {
+
+      return Panel( a == xLeft ? this->left() : this->operator()( a, xLeft, xRight ),
+                    b == xRight ? this->right() : this->operator()( b, xLeft, xRight ) );
+    }
   };
 
   /**
@@ -175,6 +189,21 @@ namespace interpolation {
     Y operator()( const X& x, const X& xLeft, const X& xRight ) const noexcept {
 
       return CoulombPenetrability{}( x, xLeft, xRight, this->left(), this->right(), this->threshold() );
+    }
+
+    /**
+     *  @brief Create a subpanel
+     *
+     *  @param[in] a        the left value on the x subinterval (xLeft <= a)
+     *  @param[in] b        the right value on the x subinterval (b <= xRight)
+     *  @param[in] xLeft    the left value on the x interval
+     *  @param[in] xRight   the right value on the x interval
+     */
+    Panel subpanel( const X& a, const X& b, const X& xLeft, const X& xRight ) const noexcept {
+
+      return Panel( a == xLeft ? this->left() : this->operator()( a, xLeft, xRight ),
+                    b == xRight ? this->right() : this->operator()( b, xLeft, xRight ),
+                    this->threshold() );
     }
   };
 
