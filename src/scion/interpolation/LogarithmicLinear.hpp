@@ -45,8 +45,19 @@ namespace interpolation {
                    const X& xLeft, const X& xRight,
                    const Y& yLeft, const Y& yRight ) const noexcept {
 
-      return yLeft * std::exp( std::log( yRight / yLeft )
-                               * ( x - xLeft ) / ( xRight - xLeft ) );
+      if ( x == xLeft ) {
+
+        return yLeft;
+      }
+      else if ( x == xRight ) {
+
+        return yRight;
+      }
+      else {
+
+        return yLeft * std::exp( std::log( yRight / yLeft )
+                                 * ( x - xLeft ) / ( xRight - xLeft ) );
+      }
     }
 
   public:

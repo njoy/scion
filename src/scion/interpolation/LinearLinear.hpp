@@ -43,7 +43,18 @@ namespace interpolation {
                    const X& xLeft, const X& xRight,
                    const Y& yLeft, const Y& yRight ) const noexcept {
 
-      return yLeft + ( yRight - yLeft ) / ( xRight - xLeft ) * ( x - xLeft );
+      if ( x == xLeft ) {
+
+        return yLeft;
+      }
+      else if ( x == xRight ) {
+
+        return yRight;
+      }
+      else {
+
+        return yLeft + ( yRight - yLeft ) / ( xRight - xLeft ) * ( x - xLeft );
+      }
     }
 
   public:

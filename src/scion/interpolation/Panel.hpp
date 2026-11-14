@@ -103,29 +103,7 @@ namespace interpolation {
      */
     Y operator()( const X& x ) const noexcept {
 
-      //! @todo move the boundary logic to the interpolators themselves
-      //!       to fix the Gauss-Lobatto issue more cleanly
-
-      if constexpr ( Panel::type() == InterpolationType::Histogram ) {
-
-        // Gauss-Lobatto needs this to be constant (it samples the boundaries)
-        return this->yLeft();
-      }
-      else {
-
-        if ( x == this->xLeft() ) {
-
-          return this->yLeft();
-        }
-        else if ( x == this->xRight() ) {
-
-          return this->yRight();
-        }
-        else {
-
-          return Interpolator{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight() );
-        }
-      }
+      return Interpolator{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight() );
     }
   };
 
@@ -234,21 +212,8 @@ namespace interpolation {
      */
     Y operator()( const X& x ) const noexcept {
 
-      //! @todo move the boundary logic to the interpolators themselves
-
-      if ( x == this->xLeft() ) {
-
-        return this->yLeft();
-      }
-      else if ( x == this->xRight() ) {
-
-        return this->yRight();
-      }
-      else {
-
-        return CoulombPenetrability{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight(),
-                                       this->threshold() );
-      }
+      return CoulombPenetrability{}( x, this->xLeft(), this->xRight(), this->yLeft(), this->yRight(),
+                                     this->threshold() );
     }
   };
 
