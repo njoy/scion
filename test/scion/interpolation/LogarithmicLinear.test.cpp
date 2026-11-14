@@ -32,9 +32,12 @@ SCENARIO( "LogarithmicLinear" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1., WithinRel( interpolator( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1. == interpolator( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4. == interpolator( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1., WithinRel( interpolator( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2., WithinRel( interpolator( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4., WithinRel( interpolator( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4., WithinRel( interpolator( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 
@@ -73,9 +76,12 @@ SCENARIO( "LogarithmicLinear" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1., WithinRel( interpolation::loglin( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1. == interpolation::loglin( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4. == interpolation::loglin( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1., WithinRel( interpolation::loglin( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2., WithinRel( interpolation::loglin( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4., WithinRel( interpolation::loglin( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4., WithinRel( interpolation::loglin( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 

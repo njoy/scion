@@ -32,9 +32,12 @@ SCENARIO( "Histogram" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1., WithinRel( interpolator( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1. == interpolator( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 1. == interpolator( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1., WithinRel( interpolator( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 1., WithinRel( interpolator( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 1., WithinRel( interpolator( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 1., WithinRel( interpolator( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 
@@ -73,9 +76,12 @@ SCENARIO( "Histogram" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1., WithinRel( interpolation::histogram( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1. == interpolation::histogram( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 1. == interpolation::histogram( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1., WithinRel( interpolation::histogram( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 1., WithinRel( interpolation::histogram( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 1., WithinRel( interpolation::histogram( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 1., WithinRel( interpolation::histogram( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 

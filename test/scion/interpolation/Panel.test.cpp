@@ -44,7 +44,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 1. == panel( 1.0 ) );
         CHECK( 1. == panel( 2.0 ) );
+        CHECK_THAT( 1., WithinRel( panel( 1. + 1e-15 ) ) );
         CHECK_THAT( 1., WithinRel( panel( 1.5 ) ) );
+        CHECK_THAT( 1., WithinRel( panel( 2. - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -74,7 +76,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 1.0 == panel( 1.0 ) );
         CHECK( 4.0 == panel( 2.0 ) );
+        CHECK_THAT( 1.0, WithinRel( panel( 1.0 + 1e-15 ) ) );
         CHECK_THAT( 2.5, WithinRel( panel( 1.5 ) ) );
+        CHECK_THAT( 4.0, WithinRel( panel( 2.0 - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -104,7 +108,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 1.0 == panel( 1.0 ) );
         CHECK( 4.0 == panel( 2.0 ) );
+        CHECK_THAT( 1.0, WithinRel( panel( 1.0 + 1e-15 ) ) );
         CHECK_THAT( 2.75488750216347, WithinRel( panel( 1.5 ) ) );
+        CHECK_THAT( 4.0, WithinRel( panel( 2.0 - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -134,7 +140,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 1.0 == panel( 1.0 ) );
         CHECK( 4.0 == panel( 2.0 ) );
+        CHECK_THAT( 1.0, WithinRel( panel( 1.0 + 1e-15 ) ) );
         CHECK_THAT( 2.0, WithinRel( panel( 1.5 ) ) );
+        CHECK_THAT( 4.0, WithinRel( panel( 2.0 - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -164,7 +172,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 1.0 == panel( 1.0 ) );
         CHECK( 4.0 == panel( 2.0 ) );
+        CHECK_THAT( 1.0, WithinRel( panel( 1.0 + 1e-15 ) ) );
         CHECK_THAT( 2.25, WithinRel( panel( 1.5 ) ) );
+        CHECK_THAT( 4.0, WithinRel( panel( 2.0 - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN
@@ -195,7 +205,9 @@ SCENARIO( "Panel" ) {
 
         CHECK( 10.0 == panel( 2.0 ) );
         CHECK( 30.0 == panel( 7.0 ) );
+        CHECK_THAT( 10.0, WithinRel( panel( 2.0 + 1e-15 ) ) );
         CHECK_THAT( 26.437218001252052, WithinRel( panel( 5.0 ) ) );
+        CHECK_THAT( 30.0, WithinRel( panel( 7.0 - 1e-15 ) ) );
       } // THEN
     } // WHEN
   } // GIVEN

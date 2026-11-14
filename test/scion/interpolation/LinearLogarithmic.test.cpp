@@ -33,9 +33,12 @@ SCENARIO( "LinearLogarithmic" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1.0             , WithinRel( interpolator( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1.0 == interpolator( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4.0 == interpolator( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1.0             , WithinRel( interpolator( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2.75488750216347, WithinRel( interpolator( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4.0             , WithinRel( interpolator( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4.0             , WithinRel( interpolator( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 
@@ -74,9 +77,12 @@ SCENARIO( "LinearLogarithmic" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1.0             , WithinRel( interpolation::linlog( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1.0 == interpolation::linlog( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4.0 == interpolation::linlog( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1.0             , WithinRel( interpolation::linlog( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2.75488750216347, WithinRel( interpolation::linlog( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4.0             , WithinRel( interpolation::linlog( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4.0             , WithinRel( interpolation::linlog( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 

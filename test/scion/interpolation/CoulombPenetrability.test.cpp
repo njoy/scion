@@ -33,10 +33,13 @@ SCENARIO( "CoulombPenetrability" ) {
         double yRight = 30.0;
         double threshold = 0.3;
 
-        CHECK_THAT( yLeft , WithinRel( interpolator( 2.0, xLeft, xRight, yLeft, yRight, threshold ) ) );
+        CHECK( yLeft  == interpolator( 2.0, xLeft, xRight, yLeft, yRight, threshold ) );
+        CHECK( yRight == interpolator( xRight, xLeft, xRight, yLeft, yRight, threshold ) );
+
+        CHECK_THAT( yLeft , WithinRel( interpolator( 2.0 + 1e-15, xLeft, xRight, yLeft, yRight, threshold ) ) );
         CHECK_THAT( 5.413649473508178, WithinRel( interpolator( 1.5, xLeft, xRight, yLeft, yRight, threshold ) ) );
         CHECK_THAT( 26.437218001252052 , WithinRel( interpolator( 5.0, xLeft, xRight, yLeft, yRight, threshold ) ) );
-        CHECK_THAT( yRight, WithinRel( interpolator( xRight, xLeft, xRight, yLeft, yRight, threshold ) ) );
+        CHECK_THAT( yRight, WithinRel( interpolator( 7.0 - 1e-15, xLeft, xRight, yLeft, yRight, threshold ) ) );
       } // THEN
     } // WHEN
   } // GIVEN

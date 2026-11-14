@@ -32,9 +32,12 @@ SCENARIO( "LinearLinear" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1.0, WithinRel( interpolator( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1.0 == interpolator( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4.0 == interpolator( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1.0, WithinRel( interpolator( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2.5, WithinRel( interpolator( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4.0, WithinRel( interpolator( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4.0, WithinRel( interpolator( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 
@@ -73,9 +76,12 @@ SCENARIO( "LinearLinear" ) {
         double yLeft = 1.0;
         double yRight = 4.0;
 
-        CHECK_THAT( 1.0, WithinRel( interpolation::linlin( 1.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK( 1.0 == interpolation::linlin( 1.0, xLeft, xRight, yLeft, yRight ) );
+        CHECK( 4.0 == interpolation::linlin( 2.0, xLeft, xRight, yLeft, yRight ) );
+
+        CHECK_THAT( 1.0, WithinRel( interpolation::linlin( 1.0 + 1e-15, xLeft, xRight, yLeft, yRight ) ) );
         CHECK_THAT( 2.5, WithinRel( interpolation::linlin( 1.5, xLeft, xRight, yLeft, yRight ) ) );
-        CHECK_THAT( 4.0, WithinRel( interpolation::linlin( 2.0, xLeft, xRight, yLeft, yRight ) ) );
+        CHECK_THAT( 4.0, WithinRel( interpolation::linlin( 2.0 - 1e-15, xLeft, xRight, yLeft, yRight ) ) );
       } // THEN
     } // WHEN
 
