@@ -156,13 +156,16 @@ namespace math {
     /**
      *  @brief Create an interpolation panel
      *
+     *  @param[in] xLeft    the left value on the x interval
+     *  @param[in] xRight   the right value on the x interval
      *  @param[in] yLeft    the left value on the y interval
      *  @param[in] yRight   the right value on the y interval
      */
     static constexpr interpolation::Panel< Interpolator, X, Y >
-    panel( const Y& yLeft, const Y& yRight ) noexcept {
+    panel( const X& xLeft, const X& xRight,
+           const Y& yLeft, const Y& yRight ) noexcept {
 
-      return interpolation::Panel< Interpolator, X, Y >( yLeft, yRight );
+      return interpolation::Panel< Interpolator, X, Y >( xLeft, xRight, yLeft, yRight );
     }
 
   public:
@@ -273,7 +276,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
       };
       return integration::integral( this->x(), this->y(), integrator );
     }
@@ -290,7 +293,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
       };
       return integration::cumulativeIntegral( this->x(), this->y(), rbegin, integrator );
     }
@@ -315,7 +318,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
       };
       integration::integral( this->x(), this->y(), boundaries, integrals,
                              interpolator, integrator );

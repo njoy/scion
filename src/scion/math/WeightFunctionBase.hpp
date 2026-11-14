@@ -81,7 +81,7 @@ namespace math {
 
         using F = std::decay_t< decltype( ( std::declval< W >() * ... * std::declval< typename Panels::YType >() ) ) >;
         integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) { return ( this->operator()( x ) * ... * panels( x, xLeft, xRight ) ); };
+        auto functor = [&] ( const X& x ) { return ( this->operator()( x ) * ... * panels( x ) ); };
         return integrator( functor, xLeft, xRight, this->tolerance() );
       }
     }
@@ -103,7 +103,7 @@ namespace math {
     I calculateIntegral( const X& xLeft, const X& xRight,
                          const interpolation::Panel< interpolation::Histogram, X, FY >& f, const GPanel& g ) const {
 
-      return f.left() * this->integral( xLeft, xRight, g );
+      return f.yLeft() * this->integral( xLeft, xRight, g );
     }
 
     /**
@@ -125,7 +125,8 @@ namespace math {
       using Y = decltype( std::declval< FY >() * std::declval< GY >() );
       return this->integral( xLeft, xRight,
                              interpolation::Panel< interpolation::LogarithmicLinear, X, Y >(
-                                 f.left() * g.left(), f.right() * g.right() ) );
+                                 xLeft, xRight,
+                                 f.yLeft() * g.yLeft(), f.yRight() * g.yRight() ) );
     }
 
     /**
@@ -147,7 +148,8 @@ namespace math {
       using Y = decltype( std::declval< FY >() * std::declval< GY >() );
       return this->integral( xLeft, xRight,
                              interpolation::Panel< interpolation::LogarithmicLogarithmic, X, Y >(
-                                 f.left() * g.left(), f.right() * g.right() ) );
+                                 xLeft, xRight,
+                                 f.yLeft() * g.yLeft(), f.yRight() * g.yRight() ) );
     }
 
   public:
