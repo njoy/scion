@@ -31,6 +31,9 @@ namespace math {
    *  implement calculateIntegral() for any combination of panels. If the derived class does
    *  not implement these, calculateIntegral() will default to numerical integration using
    *  adaptive Gauss-Lobatto quadrature.
+   *
+   *  It is important to note that calculateIntegral() should use the panel's values at the
+   *  integration limits a and b instead of the panel yLeft() and yRight() values.
    */
   template < typename Derived, typename X, typename W,
              typename T = decltype( std::declval< X >() / std::declval< X >() ) >
@@ -196,7 +199,7 @@ namespace math {
                                         * ... * std::declval< typename Panels::YType >() ) ) >
     I integral( const X& a, const X& b, const Panels&... panels ) const {
 
-      assert( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... );
+      assert( ( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... ) );
 
       return static_cast< const Derived* >( this )->calculateIntegral( a, b, panels... );
     }
@@ -218,7 +221,7 @@ namespace math {
                                       * std::declval< typename FPanel::YType >() * std::declval< typename GPanel::YType >() ) >
     I integral( const X& a, const X& b, const FPanel& f, const GPanel& g ) const {
 
-      assert( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... );
+      assert( ( a >= f.xLeft() && b <= f.xRight() ) && ( a >= g.xLeft() && b <= g.xRight() ) );
 
       if constexpr ( GPanel::type() < FPanel::type() ) {
 

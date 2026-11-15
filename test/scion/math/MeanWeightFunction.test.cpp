@@ -127,8 +127,18 @@ SCENARIO( "MeanWeightFunction" ) {
 
       THEN( "integration with multiple panels can be performed" ) {
 
+        // integral limits are equal to panel limits
         CHECK_THAT( 11.75, WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.   , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+
+        CHECK_THAT( 31. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
       } // THEN
 
       THEN( "overrides with 2 panels work as intended" ) {

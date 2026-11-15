@@ -139,7 +139,7 @@ SCENARIO( "WeightFunctionBase" ) {
 
       THEN( "integration with lin-log interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate x ( 1 + 3 / ln(2) * ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -153,7 +153,7 @@ SCENARIO( "WeightFunctionBase" ) {
 
       THEN( "integration with log-lin interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate x exp( ln(4) (x-1) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -167,7 +167,7 @@ SCENARIO( "WeightFunctionBase" ) {
 
       THEN( "integration with log-log interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate x exp( ln(4)/ln(2) ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -192,8 +192,18 @@ SCENARIO( "WeightFunctionBase" ) {
 
       THEN( "integration with multiple panels can be performed" ) {
 
+        // integral limits are equal to panel limits
         CHECK_THAT( 11.75, WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.   , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+
+        CHECK_THAT( 31. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
       } // THEN
 
       THEN( "overrides with 2 panels work as intended" ) {
@@ -221,6 +231,9 @@ SCENARIO( "WeightFunctionBase" ) {
 
     WHEN( "integrating two panels" ) {
 
+      // note: this weight function is designed to test the folding implementation
+      //       mathematially speaking, the results make absolutely no sense
+
       Sentinel weight;
 
       THEN( "a histogram panel is reduced to a constant, regardless of the panel order" ) {
@@ -239,12 +252,26 @@ SCENARIO( "WeightFunctionBase" ) {
 
       THEN( "two log-lin or two log-log panels are folded into a single panel" ) {
 
+        // integral limits are equal to panel limits
+
         // marker + left and right values of the folded panel: 1 * 2 and 4 * 3
         CHECK_THAT( 3014., WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 2., 1., 4. ), LogLinPanel( 1., 2., 2., 3. ) ) ) );
         CHECK_THAT( 3014., WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 2., 2., 3. ), LogLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 4014., WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 2., 1., 4. ), LogLogPanel( 1., 2., 2., 3. ) ) ) );
         CHECK_THAT( 4014., WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 2., 2., 3. ), LogLogPanel( 1., 2., 1., 4. ) ) ) );
-      } // THEN
+
+        // integral limits are between panel limits
+
+        // f(x) = 3^x and g(x) = 2^x integrated between 1 and 2
+        // folded end values f(1) g(1) = 3 * 2 and f(2) g(2) = 9 * 4
+        CHECK_THAT( 3042., WithinRel( weight.integral( 1., 2., LogLinPanel( 0., 3., 1., 27. ), LogLinPanel( 1., 4., 2., 16. ) ) ) );
+        CHECK_THAT( 3042., WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 4., 2., 16. ), LogLinPanel( 0., 3., 1., 27. ) ) ) );
+
+        // f(x) = x^2 and g(x) = 2x integrated between 1 and 2
+        // folded end values 1 * 2 and 4 * 4
+        CHECK_THAT( 4018., WithinRel( weight.integral( 1., 2., LogLogPanel( 0.5, 4., 0.25, 16. ), LogLogPanel( 0.5, 4., 1., 8. ) ) ) );
+        CHECK_THAT( 4018., WithinRel( weight.integral( 1., 2., LogLogPanel( 0.5, 4., 1., 8. ), LogLogPanel( 0.5, 4., 0.25, 16. ) ) ) );
+      }
 
       THEN( "other combinations use the numerical integration, regardless of the panel order" ) {
 

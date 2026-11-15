@@ -77,7 +77,7 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       THEN( "integration with lin-log interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate ( 1 + 3 / ln(2) * ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -91,7 +91,7 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       THEN( "integration with log-lin interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate exp( ln(4) (x-1) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -105,7 +105,7 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       THEN( "integration with log-log interpolation can be performed" ) {
 
-        // this value was calculated using Google Gemini using this command:
+        // this value was calculated using Wolfram alpha using this command:
         // "integrate exp( ln(4)/ln(2) ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -130,8 +130,18 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       THEN( "integration with multiple panels can be performed" ) {
 
+        // integral limits are equal to panel limits
         CHECK_THAT( 14., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0. , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 8., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 8., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+
+        CHECK_THAT( 38. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
       } // THEN
 
       THEN( "overrides with 2 panels work as intended" ) {
