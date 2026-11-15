@@ -124,6 +124,10 @@ SCENARIO( "WeightFunctionBase" ) {
         // integral limits are between panel limits
         CHECK_THAT( 0.75, WithinRel( weight.integral( 1.25, 1.75, HistogramPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.  , WithinRel( weight.integral( 1.25, 1.25, HistogramPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT( 0.625, WithinRel( weight.integral( 1. , 1.5, HistogramPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.875, WithinRel( weight.integral( 1.5, 2. , HistogramPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-lin interpolation can be performed" ) {
@@ -135,11 +139,15 @@ SCENARIO( "WeightFunctionBase" ) {
         // integral limits are between panel limits
         CHECK_THAT( 61. / 32., WithinRel( weight.integral( 1.25, 1.75, LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.       , WithinRel( weight.integral( 1.25, 1.25, LinLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT(  9. / 8., WithinRel( weight.integral( 1. , 1.5, LinLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 23. / 8., WithinRel( weight.integral( 1.5, 2. , LinLinPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-log interpolation can be performed" ) {
 
-        // this value was calculated using Wolfram alpha using this command:
+        // this value was calculated using Wolfram Alpha using this command:
         // "integrate x ( 1 + 3 / ln(2) * ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -149,11 +157,15 @@ SCENARIO( "WeightFunctionBase" ) {
         // integral limits are between panel limits
         CHECK_THAT( 2.0812357798098, WithinRel( weight.integral( 1.25, 1.75, LinLogPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.             , WithinRel( weight.integral( 1.25, 1.25, LinLogPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT( 1.24672183910050, WithinRel( weight.integral( 1. , 1.5, LinLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 3.00721431889933, WithinRel( weight.integral( 1.5, 2. , LinLogPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-lin interpolation can be performed" ) {
 
-        // this value was calculated using Wolfram alpha using this command:
+        // this value was calculated using Wolfram Alpha using this command:
         // "integrate x exp( ln(4) (x-1) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -163,11 +175,15 @@ SCENARIO( "WeightFunctionBase" ) {
         // integral limits are between panel limits
         CHECK_THAT( 1.55943869453258, WithinRel( weight.integral( 1.25, 1.75, LogLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.              , WithinRel( weight.integral( 1.25, 1.25, LogLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT( 0.92235279563756, WithinRel( weight.integral( 1. , 1.5, LogLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 2.56605311171960, WithinRel( weight.integral( 1.5, 2. , LogLinPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-log interpolation can be performed" ) {
 
-        // this value was calculated using Wolfram alpha using this command:
+        // this value was calculated using Wolfram Alpha using this command:
         // "integrate x exp( ln(4)/ln(2) ln(x) ) dx between 1 and 2"
 
         // integral limits are equal to panel limits
@@ -176,7 +192,11 @@ SCENARIO( "WeightFunctionBase" ) {
 
         // integral limits are between panel limits
         CHECK_THAT( 111. / 64., WithinRel( weight.integral( 1.25, 1.75, LogLogPanel( 1., 2., 1., 4. ) ) ) );
-        CHECK_THAT( 0.       , WithinRel( weight.integral( 1.25, 1.25, LogLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.        , WithinRel( weight.integral( 1.25, 1.25, LogLogPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT( 1.015625, WithinRel( weight.integral( 1. , 1.5, LogLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 2.734375, WithinRel( weight.integral( 1.5, 2. , LogLogPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with coulomb interpolation can be performed" ) {
@@ -188,6 +208,10 @@ SCENARIO( "WeightFunctionBase" ) {
         // integral limits are between panel limits
         CHECK_THAT( 336.5567397603187, WithinRel( weight.integral( 3., 6., CoulombPanel( 2., 7., 10., 30., 0.3 ) ), 1e-12 ) );
         CHECK_THAT( 0.               , WithinRel( weight.integral( 3., 3., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
+
+        // integral limits are an internal point and a panel limit
+        CHECK_THAT( 159.2566055111112, WithinRel( weight.integral( 2. , 4.5, CoulombPanel( 2., 7., 10., 30., 0.3 ) ), 1e-12 ) );
+        CHECK_THAT( 404.1703971970700, WithinRel( weight.integral( 4.5, 7. , CoulombPanel( 2., 7., 10., 30., 0.3 ) ), 1e-12 ) );
       } // THEN
 
       THEN( "integration with multiple panels can be performed" ) {
@@ -196,14 +220,19 @@ SCENARIO( "WeightFunctionBase" ) {
         CHECK_THAT( 11.75, WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0.   , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
 
-        // integral limits are between panel limits
+        CHECK_THAT(  49. / 3., WithinRel( weight.integral( 1.5, 2.5, HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 0., 4., 0., 8. ) ) ) );
+        CHECK_THAT(  49. / 3., WithinRel( weight.integral( 1.5, 2.5, LinLinPanel( 0., 4., 0., 8. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
+        CHECK_THAT( 155. / 6., WithinRel( weight.integral( 1.5, 2.5, LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 155. / 6., WithinRel( weight.integral( 1.5, 2.5, LinLinPanel( 1., 3., 1., 5. ), LinLinPanel( 0., 4., 0., 8. ) ) ) );
+
+        CHECK_THAT( 31. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
+
+        // integral limits are an internal point and a panel limit
         CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
         CHECK_THAT( 19. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
         CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 3., 2., 5. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
         CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 3., 1., 5. ), HistogramPanel( 1., 3., 2., 5. ) ) ) );
-
-        CHECK_THAT( 31. / 3., WithinRel( weight.integral( 1., 2., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
-        CHECK_THAT( 0.      , WithinRel( weight.integral( 1., 1., LinLinPanel( 0., 4., 0., 8. ), LinLinPanel( 1., 3., 1., 5. ) ) ) );
       } // THEN
 
       THEN( "overrides with 2 panels work as intended" ) {
@@ -271,6 +300,19 @@ SCENARIO( "WeightFunctionBase" ) {
         // folded end values 1 * 2 and 4 * 4
         CHECK_THAT( 4018., WithinRel( weight.integral( 1., 2., LogLogPanel( 0.5, 4., 0.25, 16. ), LogLogPanel( 0.5, 4., 1., 8. ) ) ) );
         CHECK_THAT( 4018., WithinRel( weight.integral( 1., 2., LogLogPanel( 0.5, 4., 1., 8. ), LogLogPanel( 0.5, 4., 0.25, 16. ) ) ) );
+
+        // integral limits are between panel limits or for panels with overlapping domains
+
+        // f(x) = 3^x and g(x) = 2^x integrated between 1.5 and 2.5
+        // folded end values f(1.5) g(1.5) = 6^1.5 and f(2.5) g(2.5) = 6^2.5
+        double marker = 3000. + std::pow( 6., 1.5 ) + std::pow( 6., 2.5 );
+        CHECK_THAT( marker, WithinRel( weight.integral( 1.5, 2.5, LogLinPanel( 0., 3., 1., 27. ), LogLinPanel( 1., 4., 2., 16. ) ), 1e-12 ) );
+        CHECK_THAT( marker, WithinRel( weight.integral( 1.5, 2.5, LogLinPanel( 1., 4., 2., 16. ), LogLinPanel( 0., 3., 1., 27. ) ), 1e-12 ) );
+
+        // f(x) = x^2 and g(x) = 2x integrated between 1.5 and 2.5
+        // folded end values 2.25 * 3 = 6.75 and 6.25 * 5 = 31.25
+        CHECK_THAT( 4038., WithinRel( weight.integral( 1.5, 2.5, LogLogPanel( 0.5, 4., 0.25, 16. ), LogLogPanel( 0.5, 4., 1., 8. ) ), 1e-12 ) );
+        CHECK_THAT( 4038., WithinRel( weight.integral( 1.5, 2.5, LogLogPanel( 0.5, 4., 1., 8. ), LogLogPanel( 0.5, 4., 0.25, 16. ) ), 1e-12 ) );
       }
 
       THEN( "other combinations use the numerical integration, regardless of the panel order" ) {
