@@ -45,7 +45,7 @@ namespace math {
     /* interface implementation functions - inherited from the parent class */
 
     using Parent::interpolate;
-    using Parent::panel;
+    using Parent::makePanel;
 
   public:
 

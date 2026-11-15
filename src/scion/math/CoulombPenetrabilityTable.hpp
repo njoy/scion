@@ -81,8 +81,8 @@ namespace math {
      *  @param[in] yRight   the right value on the y interval
      */
     interpolation::Panel< interpolation::CoulombPenetrability, X, Y >
-    panel( const X& xLeft, const X& xRight,
-           const Y& yLeft, const Y& yRight ) const noexcept {
+    makePanel( const X& xLeft, const X& xRight,
+               const Y& yLeft, const Y& yRight ) const noexcept {
 
       return { xLeft, xRight, yLeft, yRight, this->threshold() };
     }
