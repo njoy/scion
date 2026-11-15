@@ -2,6 +2,7 @@
 #define NJOY_SCION_MATH_WEIGHTFUNCTIONBASE
 
 // system includes
+#include <cassert>
 #include <type_traits>
 #include <utility>
 
@@ -22,12 +23,14 @@ namespace math {
    *
    *  This base class provides the interface for analytical weight functions used in
    *  integration of tabulated data. Weight functions can be used to calculate
-   *  integrals of the form w(x) f(x) dx where f(x) is tabulated data.
+   *  integrals of the form w(x) f(x) dx where f(x) is tabulated data. The left and right
+   *  boundaries of the panels do not have to be equal to the limits a and b of the integral,
+   *  but those limits must lie within each panel.
    *
    *  Any class deriving from this base class must implement an evaluate() and can
    *  implement calculateIntegral() for any combination of panels. If the derived class does
    *  not implement these, calculateIntegral() will default to numerical integration using
-   *  adaptive Gauss-Lobatto.
+   *  adaptive Gauss-Lobatto quadrature.
    */
   template < typename Derived, typename X, typename W,
              typename T = decltype( std::declval< X >() / std::declval< X >() ) >
@@ -64,16 +67,16 @@ namespace math {
      *  quadrature. Omitting the implementation of this function in the derived
      *  class will lead to this function to be called instead.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
      *  @param panels   the panel instances for each tabulated function f(x), ..., g(x)
      */
     template < typename... Panels,
                typename I = decltype( ( ( std::declval< X >() * std::declval< W >() )
                                         * ... * std::declval< typename Panels::YType >() ) ) >
-    I calculateIntegral( const X& xLeft, const X& xRight, const Panels&... panels ) const {
+    I calculateIntegral( const X& a, const X& b, const Panels&... panels ) const {
 
-      if ( xLeft == xRight ) {
+      if ( a == b ) {
 
         return I( 0 );
       }
@@ -82,7 +85,7 @@ namespace math {
         using F = std::decay_t< decltype( ( std::declval< W >() * ... * std::declval< typename Panels::YType >() ) ) >;
         integration::AdaptiveGaussLobatto< X, F > integrator;
         auto functor = [&] ( const X& x ) { return ( this->operator()( x ) * ... * panels( x ) ); };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
+        return integrator( functor, a, b, this->tolerance() );
       }
     }
 
@@ -92,18 +95,18 @@ namespace math {
      *  This function simplifies the integral function by multiplying the constant value
      *  of f(x) with w(x) g(x).
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
      *  @param f        the first panel
      *  @param g        the second panel
      */
     template < typename FY, typename GPanel,
                typename I = decltype( std::declval< X >() * std::declval< W >()
                                       * std::declval< FY >() * std::declval< typename GPanel::YType >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::Histogram, X, FY >& f, const GPanel& g ) const {
 
-      return f.yLeft() * this->integral( xLeft, xRight, g );
+      return f.yLeft() * this->integral( a, b, g );
     }
 
     /**
@@ -112,21 +115,20 @@ namespace math {
      *  This function simplifies the integral function by folding f(x) and g(x) into a
      *  single log-lin panel.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param f        the first panel
-     *  @param g        the second panel
+     *  @param a   the lower limit of the integral
+     *  @param b   the upper limit of the integral
+     *  @param f   the first panel
+     *  @param g   the second panel
      */
     template < typename FY, typename GY >
-    auto calculateIntegral( const X& xLeft, const X& xRight,
+    auto calculateIntegral( const X& a, const X& b,
                             const interpolation::Panel< interpolation::LogarithmicLinear, X, FY >& f,
                             const interpolation::Panel< interpolation::LogarithmicLinear, X, GY >& g ) const {
 
       using Y = decltype( std::declval< FY >() * std::declval< GY >() );
-      return this->integral( xLeft, xRight,
+      return this->integral( a, b,
                              interpolation::Panel< interpolation::LogarithmicLinear, X, Y >(
-                                 xLeft, xRight,
-                                 f.yLeft() * g.yLeft(), f.yRight() * g.yRight() ) );
+                                 a, b, f( a ) * g( a ), f( b ) * g( b ) ) );
     }
 
     /**
@@ -135,21 +137,20 @@ namespace math {
      *  This function simplifies the integral function by folding f(x) and g(x) into a
      *  single log-log panel.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
      *  @param f        the first panel
      *  @param g        the second panel
      */
     template < typename FY, typename GY >
-    auto calculateIntegral( const X& xLeft, const X& xRight,
+    auto calculateIntegral( const X& a, const X& b,
                             const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, FY >& f,
                             const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, GY >& g ) const {
 
       using Y = decltype( std::declval< FY >() * std::declval< GY >() );
-      return this->integral( xLeft, xRight,
+      return this->integral( a, b,
                              interpolation::Panel< interpolation::LogarithmicLogarithmic, X, Y >(
-                                 xLeft, xRight,
-                                 f.yLeft() * g.yLeft(), f.yRight() * g.yRight() ) );
+                                 a, b, f( a ) * g( a ), f( b ) * g( b ) ) );
     }
 
   public:
@@ -186,16 +187,18 @@ namespace math {
      *  quadrature. Omitting the implementation of this function in the derived
      *  class will lead to this function to be called instead.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
      *  @param panels   the panel instances for each tabulated function f(x), ..., g(x)
      */
     template < typename... Panels,
                typename I = decltype( ( ( std::declval< X >() * std::declval< W >() )
                                         * ... * std::declval< typename Panels::YType >() ) ) >
-    I integral( const X& xLeft, const X& xRight, const Panels&... panels ) const {
+    I integral( const X& a, const X& b, const Panels&... panels ) const {
 
-      return static_cast< const Derived* >( this )->calculateIntegral( xLeft, xRight, panels... );
+      assert( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... );
+
+      return static_cast< const Derived* >( this )->calculateIntegral( a, b, panels... );
     }
 
     /**
@@ -205,23 +208,25 @@ namespace math {
      *  that is less than the panel for f(x). This allows us to implement a subset of
      *  override functions in the derived class instead of the full matrix for 2 panels.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param f        the first panel
-     *  @param g        the second panel
+     *  @param a   the lower limit of the integral
+     *  @param b   the upper limit of the integral
+     *  @param f   the first panel
+     *  @param g   the second panel
      */
     template < typename FPanel, typename GPanel,
                typename I = decltype( std::declval< X >() * std::declval< W >()
                                       * std::declval< typename FPanel::YType >() * std::declval< typename GPanel::YType >() ) >
-    I integral( const X& xLeft, const X& xRight, const FPanel& f, const GPanel& g ) const {
+    I integral( const X& a, const X& b, const FPanel& f, const GPanel& g ) const {
+
+      assert( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... );
 
       if constexpr ( GPanel::type() < FPanel::type() ) {
 
-        return static_cast< const Derived* >( this )->calculateIntegral( xLeft, xRight, g, f );
+        return static_cast< const Derived* >( this )->calculateIntegral( a, b, g, f );
       }
       else {
 
-        return static_cast< const Derived* >( this )->calculateIntegral( xLeft, xRight, f, g );
+        return static_cast< const Derived* >( this )->calculateIntegral( a, b, f, g );
       }
     }
   };

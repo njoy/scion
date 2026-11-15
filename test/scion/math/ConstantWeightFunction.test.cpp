@@ -32,7 +32,7 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       ConstantWeightFunction weight( constant );
 
-      THEN( "a ConstantWeightFunction can be constructed and members can be tested" ) {
+      THEN( "the weight function can be constructed and members can be tested" ) {
 
         CHECK_THAT( 2., WithinRel( weight.constant() ) );
         CHECK_THAT( 1e-8, WithinRel( weight.tolerance() ) );
@@ -55,45 +55,83 @@ SCENARIO( "ConstantWeightFunction" ) {
 
       THEN( "integration with histogram interpolation can be performed" ) {
 
+        // integral limits are equal to panel limits
         CHECK_THAT( 2., WithinRel( weight.integral( 1., 2., HistogramPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., HistogramPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 1., WithinRel( weight.integral( 1.25, 1.75, HistogramPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0., WithinRel( weight.integral( 1.25, 1.25, HistogramPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-lin interpolation can be performed" ) {
 
+        // integral limits are equal to panel limits
         CHECK_THAT( 5., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ) ) ) );
         CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 2.5, WithinRel( weight.integral( 1.25, 1.75, LinLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0. , WithinRel( weight.integral( 1.25, 1.25, LinLinPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with lin-log interpolation can be performed" ) {
 
+        // this value was calculated using Google Gemini using this command:
+        // "integrate ( 1 + 3 / ln(2) * ln(x) ) dx between 1 and 2"
+
+        // integral limits are equal to panel limits
         CHECK_THAT( 2. * 2.67191487733311, WithinRel( weight.integral( 1., 2., LinLogPanel( 1., 2., 1., 4. ) ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1., 1., LinLogPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 2. * 1.36734042364137, WithinRel( weight.integral( 1.25, 1.75, LinLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1.25, 1.25, LinLogPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-lin interpolation can be performed" ) {
 
+        // this value was calculated using Google Gemini using this command:
+        // "integrate exp( ln(4) (x-1) ) dx between 1 and 2"
+
+        // integral limits are equal to panel limits
         CHECK_THAT( 2. * 2.16404256133345, WithinRel( weight.integral( 1., 2., LogLinPanel( 1., 2., 1., 4. ) ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LogLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1., 1., LogLinPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 2. * 1.02013944659679, WithinRel( weight.integral( 1.25, 1.75, LogLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1.25, 1.25, LogLinPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with log-log interpolation can be performed" ) {
 
+        // this value was calculated using Google Gemini using this command:
+        // "integrate exp( ln(4)/ln(2) ln(x) ) dx between 1 and 2"
+
+        // integral limits are equal to panel limits
         CHECK_THAT( 2. * 2.33333333333333, WithinRel( weight.integral( 1., 2., LogLogPanel( 1., 2., 1., 4. ) ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LogLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1., 1., LogLogPanel( 1., 2., 1., 4. ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 2. * 1.13541666666666, WithinRel( weight.integral( 1.25, 1.75, LogLogPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0.                   , WithinRel( weight.integral( 1.25, 1.25, LogLogPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "integration with coulomb interpolation can be performed" ) {
 
-        // test values taken from integration::coulombMean
+        // integral limits are equal to panel limits
         CHECK_THAT( 2 * 116.47154112769871, WithinRel( weight.integral( 2., 7., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integral( 2., 2., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
+        CHECK_THAT( 0.                    , WithinRel( weight.integral( 2., 2., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
+
+        // integral limits are between panel limits
+        CHECK_THAT( 2 * 73.019998703825010, WithinRel( weight.integral( 3., 6., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
+        CHECK_THAT( 0.                    , WithinRel( weight.integral( 3., 3., CoulombPanel( 2., 7., 10., 30., 0.3 ) ) ) );
       } // THEN
 
       THEN( "integration with multiple panels can be performed" ) {
 
         CHECK_THAT( 14., WithinRel( weight.integral( 1., 2., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
-        CHECK_THAT( 0., WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
+        CHECK_THAT( 0. , WithinRel( weight.integral( 1., 1., LinLinPanel( 1., 2., 1., 4. ), LinLinPanel( 1., 2., 1., 4. ) ) ) );
       } // THEN
 
       THEN( "overrides with 2 panels work as intended" ) {
