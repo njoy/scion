@@ -538,14 +538,6 @@ namespace math {
                           std::move( threshold ) );
     }
 
-    /**
-     *  @brief Return the interpolation tables
-     */
-    const std::vector< TableVariant >& tables() const noexcept {
-
-      return this->tables_;
-    }
-
     /* interface implementation functions */
 
     /**
@@ -775,6 +767,14 @@ namespace math {
     const std::vector< interpolation::InterpolationType >& interpolants() const noexcept {
 
       return this->interpolants_;
+    }
+
+    /**
+     *  @brief Return the interpolation tables
+     */
+    const std::vector< TableVariant >& tables() const noexcept {
+
+      return this->tables_;
     }
 
     /**
