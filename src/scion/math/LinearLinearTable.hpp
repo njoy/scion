@@ -52,6 +52,9 @@ namespace math {
     /* type aliases */
 
     using typename Parent::InterpolatorType;
+    using typename Parent::PanelType;
+    using typename Parent::XType;
+    using typename Parent::YType;
 
     /* constructor */
 

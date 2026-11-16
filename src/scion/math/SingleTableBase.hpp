@@ -174,6 +174,9 @@ namespace math {
     /* type aliases */
 
     using InterpolatorType = Interpolator;
+    using PanelType = interpolation::Panel< InterpolatorType, X, Y >;
+    using typename Parent::XType;
+    using typename Parent::YType;
 
     /* methods */
 
@@ -253,7 +256,7 @@ namespace math {
      *
      *  @param[in] i   the index of the panel
      */
-    decltype(auto) panel( std::size_t i ) const {
+    PanelType panel( std::size_t i ) const {
 
       assert( i < this->numberPanels() );
 
