@@ -41,12 +41,13 @@ namespace interpolation {
      *  @param[in] yLeft    the left value on the y interval
      *  @param[in] yRight   the right value on the y interval
      */
-    template < typename X, typename Y >
+    template < typename X, typename Y, typename... Arguments >
     Y operator()( const X& x,
                   const X& xLeft, const X& xRight,
-                  const Y& yLeft, const Y& yRight ) const noexcept {
+                  const Y& yLeft, const Y& yRight,
+                  const Arguments&... arguments ) const noexcept {
 
-      return static_cast< const Derived* >( this )->interpolate( x, xLeft, xRight, yLeft, yRight );
+      return static_cast< const Derived* >( this )->interpolate( x, xLeft, xRight, yLeft, yRight, arguments... );
     }
 
     /**
@@ -78,12 +79,14 @@ namespace interpolation {
      *  @param[in] fRight   the right function on the y axis
      */
     template < typename X, typename Y, typename FLeft, typename FRight = FLeft,
-               typename Z = decltype( std::declval< FLeft >()( std::declval< Y >() ) ) >
+               typename Z = decltype( std::declval< FLeft >()( std::declval< Y >() ) ),
+               typename... Arguments >
     Z operator()( const X& x, const Y& y,
                   const X& xLeft, const X& xRight,
-                  const FLeft& fLeft, const FRight& fRight ) const noexcept {
+                  const FLeft& fLeft, const FRight& fRight,
+                  const Arguments&... arguments ) const noexcept {
 
-      return this->operator()( x, xLeft, xRight, fLeft( y ), fRight( y ) );
+      return this->operator()( x, xLeft, xRight, fLeft( y ), fRight( y ), arguments... );
     }
   };
 
