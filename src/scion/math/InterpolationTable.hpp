@@ -3,6 +3,7 @@
 
 // system includes
 #include <algorithm>
+#include <numeric>
 #include <optional>
 #include <tuple>
 #include <type_traits>
@@ -771,6 +772,8 @@ namespace math {
 
     /**
      *  @brief Return the interpolation tables
+     *
+     *  @todo make this private and use a friend statement once the integration functions work
      */
     const std::vector< TableVariant >& tables() const noexcept {
 

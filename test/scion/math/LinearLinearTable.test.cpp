@@ -43,6 +43,7 @@ SCENARIO( "LinearLinearTable" ) {
                         == LinearLinearTable< double >::interpolation() );
         CHECK( InterpolationType::LinearLinear == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
+        CHECK( 3 == chunk.numberPanels() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );
@@ -65,12 +66,16 @@ SCENARIO( "LinearLinearTable" ) {
         CHECK_THAT( 2., WithinRel( first.xRight() ) );
         CHECK_THAT( 4., WithinRel( first.yLeft() ) );
         CHECK_THAT( 3., WithinRel( first.yRight() ) );
+        CHECK( InterpolationType::LinearLinear == first.type() );
+        CHECK_THAT( 3.5, WithinRel( first( 1.5 ) ) );
 
         auto last = chunk.panel( 2 );
         CHECK_THAT( 3., WithinRel( last.xLeft() ) );
         CHECK_THAT( 4., WithinRel( last.xRight() ) );
         CHECK_THAT( 2., WithinRel( last.yLeft() ) );
         CHECK_THAT( 1., WithinRel( last.yRight() ) );
+        CHECK( InterpolationType::LinearLinear == last.type() );
+        CHECK_THAT( 1.5, WithinRel( last( 3.5 ) ) );
       } // THEN
 
       THEN( "a LinearLinearTable can be evaluated" ) {
@@ -180,6 +185,8 @@ SCENARIO( "LinearLinearTable" ) {
         STATIC_REQUIRE( interpolation::InterpolationType::LinearLinear
                         == LinearLinearTable< double, double, View, View >::interpolation() );
         CHECK( InterpolationType::LinearLinear == chunk.interpolation() );
+        CHECK( 4 == chunk.numberPoints() );
+        CHECK( 3 == chunk.numberPanels() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );
@@ -202,12 +209,16 @@ SCENARIO( "LinearLinearTable" ) {
         CHECK_THAT( 2., WithinRel( first.xRight() ) );
         CHECK_THAT( 4., WithinRel( first.yLeft() ) );
         CHECK_THAT( 3., WithinRel( first.yRight() ) );
+        CHECK( InterpolationType::LinearLinear == first.type() );
+        CHECK_THAT( 3.5, WithinRel( first( 1.5 ) ) );
 
         auto last = chunk.panel( 2 );
         CHECK_THAT( 3., WithinRel( last.xLeft() ) );
         CHECK_THAT( 4., WithinRel( last.xRight() ) );
         CHECK_THAT( 2., WithinRel( last.yLeft() ) );
         CHECK_THAT( 1., WithinRel( last.yRight() ) );
+        CHECK( InterpolationType::LinearLinear == last.type() );
+        CHECK_THAT( 1.5, WithinRel( last( 3.5 ) ) );
       } // THEN
 
       THEN( "a LinearLinearTable can be evaluated" ) {

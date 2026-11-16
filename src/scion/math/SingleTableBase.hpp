@@ -261,6 +261,7 @@ namespace math {
                  this->x()[i], this->x()[i+1],
                  this->y()[i], this->y()[i+1] );
     }
+
     /**
      *  @brief Linearise the table and return the linearised x and y data
      *

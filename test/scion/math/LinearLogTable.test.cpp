@@ -48,6 +48,7 @@ SCENARIO( "LinearLogTable" ) {
                         == LinearLogTable< double >::interpolation() );
         CHECK( InterpolationType::LinearLog == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
+        CHECK( 3 == chunk.numberPanels() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );
@@ -70,12 +71,16 @@ SCENARIO( "LinearLogTable" ) {
         CHECK_THAT( 2., WithinRel( first.xRight() ) );
         CHECK_THAT( 4., WithinRel( first.yLeft() ) );
         CHECK_THAT( 3., WithinRel( first.yRight() ) );
+        CHECK( InterpolationType::LinearLog == first.type() );
+        CHECK_THAT( 3.41503749927884, WithinRel( first( 1.5 ) ) );
 
         auto last = chunk.panel( 2 );
         CHECK_THAT( 3., WithinRel( last.xLeft() ) );
         CHECK_THAT( 4., WithinRel( last.xRight() ) );
         CHECK_THAT( 2., WithinRel( last.yLeft() ) );
         CHECK_THAT( 1., WithinRel( last.yRight() ) );
+        CHECK( InterpolationType::LinearLog == last.type() );
+        CHECK_THAT( 1.46416306545103, WithinRel( last( 3.5 ) ) );
       } // THEN
 
       THEN( "a LinearLogTable can be evaluated" ) {
@@ -254,6 +259,7 @@ SCENARIO( "LinearLogTable" ) {
                         == LinearLogTable< double, double, View, View >::interpolation() );
         CHECK( InterpolationType::LinearLog == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
+        CHECK( 3 == chunk.numberPanels() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 1., WithinRel( chunk.x()[0] ) );
@@ -276,12 +282,16 @@ SCENARIO( "LinearLogTable" ) {
         CHECK_THAT( 2., WithinRel( first.xRight() ) );
         CHECK_THAT( 4., WithinRel( first.yLeft() ) );
         CHECK_THAT( 3., WithinRel( first.yRight() ) );
+        CHECK( InterpolationType::LinearLog == first.type() );
+        CHECK_THAT( 3.41503749927884, WithinRel( first( 1.5 ) ) );
 
         auto last = chunk.panel( 2 );
         CHECK_THAT( 3., WithinRel( last.xLeft() ) );
         CHECK_THAT( 4., WithinRel( last.xRight() ) );
         CHECK_THAT( 2., WithinRel( last.yLeft() ) );
         CHECK_THAT( 1., WithinRel( last.yRight() ) );
+        CHECK( InterpolationType::LinearLog == last.type() );
+        CHECK_THAT( 1.46416306545103, WithinRel( last( 3.5 ) ) );
       } // THEN
 
       THEN( "a LinearLogTable can be evaluated" ) {
