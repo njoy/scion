@@ -63,6 +63,21 @@ SCENARIO( "LogLogTable" ) {
         CHECK_THAT( 4., WithinRel( chunk.upperLimit() ) );
       } // THEN
 
+      THEN( "panels can be created from the table" ) {
+
+        auto first = chunk.panel( 0 );
+        CHECK_THAT( 1., WithinRel( first.xLeft() ) );
+        CHECK_THAT( 2., WithinRel( first.xRight() ) );
+        CHECK_THAT( 4., WithinRel( first.yLeft() ) );
+        CHECK_THAT( 3., WithinRel( first.yRight() ) );
+
+        auto last = chunk.panel( 2 );
+        CHECK_THAT( 3., WithinRel( last.xLeft() ) );
+        CHECK_THAT( 4., WithinRel( last.xRight() ) );
+        CHECK_THAT( 2., WithinRel( last.yLeft() ) );
+        CHECK_THAT( 1., WithinRel( last.yRight() ) );
+      } // THEN
+
       THEN( "a LogLogTable can be evaluated" ) {
 
         // values of x in the x grid
@@ -270,6 +285,21 @@ SCENARIO( "LogLogTable" ) {
 
         CHECK_THAT( 1., WithinRel( chunk.lowerLimit() ) );
         CHECK_THAT( 4., WithinRel( chunk.upperLimit() ) );
+      } // THEN
+
+      THEN( "panels can be created from the table" ) {
+
+        auto first = chunk.panel( 0 );
+        CHECK_THAT( 1., WithinRel( first.xLeft() ) );
+        CHECK_THAT( 2., WithinRel( first.xRight() ) );
+        CHECK_THAT( 4., WithinRel( first.yLeft() ) );
+        CHECK_THAT( 3., WithinRel( first.yRight() ) );
+
+        auto last = chunk.panel( 2 );
+        CHECK_THAT( 3., WithinRel( last.xLeft() ) );
+        CHECK_THAT( 4., WithinRel( last.xRight() ) );
+        CHECK_THAT( 2., WithinRel( last.yLeft() ) );
+        CHECK_THAT( 1., WithinRel( last.yRight() ) );
       } // THEN
 
       THEN( "a LogLogTable can be evaluated" ) {

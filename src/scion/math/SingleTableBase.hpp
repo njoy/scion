@@ -2,6 +2,7 @@
 #define NJOY_SCION_MATH_SINGLETABLEBASE
 
 // system includes
+#include <cassert>
 
 // other includes
 #include "tools/Log.hpp"
@@ -209,6 +210,14 @@ namespace math {
     }
 
     /**
+     *  @brief Return the number of panels in the table
+     */
+    std::size_t numberPanels() const noexcept {
+
+      return this->numberPoints() - 1;
+    }
+
+    /**
      *  @brief Evaluate the function for a value of x
      *
      *  @param x   the value to be evaluated
@@ -239,6 +248,19 @@ namespace math {
       }
     }
 
+    /**
+     *  @brief Return the panel with the requested index
+     *
+     *  @param[in] i   the index of the panel
+     */
+    decltype(auto) panel( std::size_t i ) const {
+
+      assert( i < this->numberPanels() );
+
+      return static_cast< const Derived* >( this )->makePanel(
+                 this->x()[i], this->x()[i+1],
+                 this->y()[i], this->y()[i+1] );
+    }
     /**
      *  @brief Linearise the table and return the linearised x and y data
      *

@@ -128,6 +128,10 @@ namespace math {
     using Parent::x;
     using Parent::y;
     using Parent::numberPoints;
+
+    using Parent::numberPanels;
+    using Parent::panel;
+
     using Parent::linearise;
     using Parent::operator();
     using Parent::lowerLimit;

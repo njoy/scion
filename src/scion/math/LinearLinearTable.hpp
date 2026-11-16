@@ -78,6 +78,9 @@ namespace math {
     using Parent::y;
     using Parent::numberPoints;
 
+    using Parent::numberPanels;
+    using Parent::panel;
+
     /**
      *  @brief Linearise the table and return a LinearLinearTable
      *
