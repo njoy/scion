@@ -81,11 +81,11 @@ SCENARIO( "PanelCursor" ) {
         CHECK( 1. == inside_third.panel().yRight() );
 
         math::PanelCursor last( chunk, 4. );
-        CHECK( 2 == inside_third.index() );
-        CHECK( 3. == inside_third.panel().xLeft() );
-        CHECK( 4. == inside_third.panel().xRight() );
-        CHECK( 2. == inside_third.panel().yLeft() );
-        CHECK( 1. == inside_third.panel().yRight() );
+        CHECK( 2 == last.index() );
+        CHECK( 3. == last.panel().xLeft() );
+        CHECK( 4. == last.panel().xRight() );
+        CHECK( 2. == last.panel().yLeft() );
+        CHECK( 1. == last.panel().yRight() );
       } // THEN
     } // WHEN
 

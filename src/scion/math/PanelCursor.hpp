@@ -37,10 +37,10 @@ namespace math {
 
     /* auxiliary function */
 
-    static std::size_t findPanel( const Region& region, const X& a ) {
+    static std::size_t findPanel( const Region& region, const X& x ) {
 
       auto begin = std::next( region.x().begin() );
-      auto iter = std::upper_bound( begin, region.x().end(), a );
+      auto iter = std::upper_bound( begin, region.x().end(), x );
 
       return std::min( static_cast< std::size_t >( std::distance( begin, iter ) ),
                        region.numberPanels() - 1 );
@@ -80,6 +80,14 @@ namespace math {
     }
 
     /**
+     *  @brief Return the upper x value of the current panel
+     */
+    decltype(auto) upper() const noexcept {
+
+      return this->region().x()[ this->index() + 1 ];
+    }
+
+    /**
      *  @brief Return the current panel
      */
     const Panel& panel() const noexcept {
@@ -88,14 +96,15 @@ namespace math {
     }
 
     /**
-     *  @brief Advance to the panel that contains a
+     *  @brief Advance to the panel that contains x
      *
      *  @param[in] x   the x value
      */
     void advance( const X& x ) {
 
+      const std::size_t last = this->region().numberPanels() - 1;
       const std::size_t previous = this->index();
-      while ( ( this->index() < this->region().numberPanels() - 1 ) && ( this->region().x()[ this->index() + 1 ] <= x ) ) {
+      while ( ( this->index() < last ) && ( this->upper() <= x ) ) {
 
         ++this->index_;
       }
