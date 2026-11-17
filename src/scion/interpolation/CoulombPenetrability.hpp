@@ -2,6 +2,7 @@
 #define NJOY_SCION_INTERPOLATION_COULOMBPENETRABILITY
 
 // system includes
+#include <cassert>
 #include <cmath>
 
 // other includes
@@ -45,6 +46,8 @@ namespace interpolation {
                    const X& xLeft, const X& xRight,
                    const Y& yLeft, const Y& yRight,
                    const X& threshold ) const noexcept {
+
+      assert( threshold < xLeft );
 
       if ( x == xLeft ) {
 

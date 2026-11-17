@@ -2,10 +2,12 @@
 #define NJOY_SCION_INTEGRATION_COULOMBPENETRABILITY
 
 // system includes
+#include <cassert>
 
 // other includes
 #include "scion/interpolation/CoulombPenetrability.hpp"
 #include "scion/integration/AdaptiveGaussLobatto.hpp"
+#include "scion/integration/IntegratorBase.hpp"
 
 namespace njoy {
 namespace scion {
@@ -21,9 +23,12 @@ namespace integration {
    *  @todo the integral has a closed form using the exponential integral
    *        of a complex argument (or of a real argument when the threshold is 0)
    */
-  class CoulombPenetrability {
+  class CoulombPenetrability : public IntegratorBase< CoulombPenetrability > {
 
-  public:
+    /* friend declarations */
+    friend class IntegratorBase< CoulombPenetrability >;
+
+    /* interface implementation functions */
 
     /**
      *  @brief Perform Coulomb Penetrability integration (LAW = 6)
@@ -38,25 +43,24 @@ namespace integration {
     template < typename X, typename Y,
                typename I = decltype( std::declval< X >() * std::declval< Y >() ),
                typename T = decltype( std::declval< X >() / std::declval< X >() ) >
-    I operator()( const X& xLeft, const X& xRight,
-                  const Y& yLeft, const Y& yRight,
-                  const X& threshold, const T& tolerance = T( 1e-8 ) ) const {
+    I integrate( const X& xLeft, const X& xRight,
+                 const Y& yLeft, const Y& yRight,
+                 const X& threshold, const T& tolerance = T( 1e-8 ) ) const {
 
-      if ( xLeft == xRight ) {
+      assert( threshold < xLeft );
 
-        return I( 0. );
-      }
-      else {
+      auto functor = [&] ( const X& x ) {
 
-        auto functor = [&] ( const X& x ) {
+        return interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, threshold );
+      };
 
-          return interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, threshold );
-        };
-
-        integration::AdaptiveGaussLobatto< X, Y > integrator;
-        return integrator( functor, xLeft, xRight, tolerance );
-      }
+      integration::AdaptiveGaussLobatto< X, Y > integrator;
+      return integrator( functor, xLeft, xRight, tolerance );
     }
+
+  public:
+
+    using IntegratorBase::operator();
   };
 
   // integration function

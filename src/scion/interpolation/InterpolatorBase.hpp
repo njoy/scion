@@ -35,11 +35,12 @@ namespace interpolation {
     /**
      *  @brief Perform interpolation on x,y tabulated data
      *
-     *  @param[in] x        the value of x
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     *  @param[in] yLeft    the left value on the y interval
-     *  @param[in] yRight   the right value on the y interval
+     *  @param[in] x           the value of x
+     *  @param[in] xLeft       the left value on the x interval
+     *  @param[in] xRight      the right value on the x interval
+     *  @param[in] yLeft       the left value on the y interval
+     *  @param[in] yRight      the right value on the y interval
+     *  @param[in] arguments   the additional arguments that might be needed
      */
     template < typename X, typename Y, typename... Arguments >
     Y operator()( const X& x,
@@ -71,12 +72,13 @@ namespace interpolation {
      *  Since we can reuse the operator() on this base class, the derived class
      *  does not need to implement this particular interpolation operation.
      *
-     *  @param[in] x        the value of x
-     *  @param[in] y        the value of y
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     *  @param[in] fLeft    the left function on the y axis
-     *  @param[in] fRight   the right function on the y axis
+     *  @param[in] x           the value of x
+     *  @param[in] y           the value of y
+     *  @param[in] xLeft       the left value on the x interval
+     *  @param[in] xRight      the right value on the x interval
+     *  @param[in] fLeft       the left function on the y axis
+     *  @param[in] fRight      the right function on the y axis
+     *  @param[in] arguments   the additional arguments that might be needed
      */
     template < typename X, typename Y, typename FLeft, typename FRight = FLeft,
                typename Z = decltype( std::declval< FLeft >()( std::declval< Y >() ) ),
