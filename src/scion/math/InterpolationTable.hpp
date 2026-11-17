@@ -27,6 +27,7 @@
 #include "scion/verification/ranges.hpp"
 #include "scion/math/ConstantWeightFunction.hpp"
 #include "scion/math/MeanWeightFunction.hpp"
+#include "scion/math/Integrate.hpp"
 
 namespace njoy {
 namespace scion {
@@ -1075,29 +1076,32 @@ namespace math {
      *  @param[in] weight   the weight function
      */
     template < typename WeightFunction >
-    decltype(auto) integrate( const WeightFunction& weight ) const {
+    auto integrate( const WeightFunction& weight ) const {
 
-      auto integrate = [&] ( auto&& region ) -> decltype(auto) {
+      return math::integrate( std::vector< X >{ this->lowerLimit(), this->upperLimit() },
+                              weight, *this )[0];
 
-        return region.integrate( weight );
-      };
-
-      auto compute = [&] ( auto&& result, auto&& variant ) -> decltype(auto) {
-
-        return result + std::visit( integrate, variant );
-      };
-
-      auto iter = this->tables().begin();
-      auto result = std::visit( integrate, *iter );
-      ++iter;
-
-      return std::accumulate( iter, this->tables().end(), result, compute );
+//      auto integrate = [&] ( auto&& region ) -> decltype(auto) {
+//
+//        return region.integrate( weight );
+//      };
+//
+//      auto compute = [&] ( auto&& result, auto&& variant ) -> decltype(auto) {
+//
+//        return result + std::visit( integrate, variant );
+//      };
+//
+//      auto iter = this->tables().begin();
+//      auto result = std::visit( integrate, *iter );
+//      ++iter;
+//
+//      return std::accumulate( iter, this->tables().end(), result, compute );
     }
 
     /**
      *  @brief Calculate the integral over the table domain
      */
-    decltype(auto) integral() const {
+    auto integral() const {
 
       return this->integrate( ConstantWeightFunction< X, double >{ 1. } );
     }
@@ -1110,7 +1114,7 @@ namespace math {
      *  @param[in] weight   the weight function
      */
     template < typename WeightFunction >
-    decltype(auto) cumulativeIntegrate( const WeightFunction& weight ) const {
+    auto cumulativeIntegrate( const WeightFunction& weight ) const {
 
       using I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< typename WeightFunction::YType >() );
       std::vector< I > result( this->x().size(), I( 0. ) );
@@ -1150,23 +1154,25 @@ namespace math {
      *  @param[in] boundaries   the group boundaries
      */
     template < typename WeightFunction >
-    decltype(auto) integrate( const WeightFunction& weight,
-                              const std::vector< X >& boundaries ) const {
+    auto integrate( const WeightFunction& weight,
+                    const std::vector< X >& boundaries ) const {
 
-      using I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< typename WeightFunction::YType >() );
-      std::vector< I > result( boundaries.size() - 1, I( 0. ) );
+      return math::integrate( boundaries, weight, *this );
 
-      auto integrate = [&] ( const auto& table ) {
-
-        table.integrate( weight, boundaries, result );
-      };
-
-      for ( const auto& table : this->tables() ) {
-
-        std::visit( integrate, table );
-      }
-
-      return result;
+//      using I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< typename WeightFunction::YType >() );
+//      std::vector< I > result( boundaries.size() - 1, I( 0. ) );
+//
+//      auto integrate = [&] ( const auto& table ) {
+//
+//        table.integrate( weight, boundaries, result );
+//      };
+//
+//      for ( const auto& table : this->tables() ) {
+//
+//        std::visit( integrate, table );
+//      }
+//
+//      return result;
     }
 
     /**
