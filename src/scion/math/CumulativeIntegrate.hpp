@@ -142,6 +142,26 @@ namespace math {
 
       return result;
     }
+
+    /**
+     *  @brief Calculate the cumulative integral of w(x) * f(x) * ... * g(x) over the
+     *         intersecting domain of the tables
+     *
+     *  @param weight   the weight function
+     *  @param table    the first table used in the integration
+     *  @param table    the other tables used in the integration
+     */
+    template < typename Weight, typename Table, typename... Tables >
+    IntegralType< Weight, Tables... >
+    operator()( const Weight& weight, const Table& table, const Tables&... tables ) const {
+
+      using X = typename Weight::XType;
+
+      std::vector< X > domain( { std::max( { table.lowerLimit(), tables.lowerLimit()... } ),
+                                 std::min( { table.upperLimit(), tables.upperLimit()... } ) } );
+
+      return this->operator()( domain, weight, table, tables... )[0];
+    }
   };
 
   inline constexpr CumulativeIntegrate cumulativeIntegrate{};
