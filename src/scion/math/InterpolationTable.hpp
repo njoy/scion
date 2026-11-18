@@ -28,6 +28,7 @@
 #include "scion/math/ConstantWeightFunction.hpp"
 #include "scion/math/MeanWeightFunction.hpp"
 #include "scion/math/Integrate.hpp"
+#include "scion/math/CumulativeIntegrate.hpp"
 
 namespace njoy {
 namespace scion {
@@ -1069,72 +1070,13 @@ namespace math {
     }
 
     /**
-     *  @brief Calculate the integral of w(x) * f(x) dx over the table domain
-     *
-     *  The weight function must implement the math::WeightFunctionBase interface.
-     *
-     *  @param[in] weight   the weight function
-     */
-    template < typename WeightFunction >
-    auto integrate( const WeightFunction& weight ) const {
-
-      return math::integrate( std::vector< X >{ this->lowerLimit(), this->upperLimit() },
-                              weight, *this )[0];
-
-//      auto integrate = [&] ( auto&& region ) -> decltype(auto) {
-//
-//        return region.integrate( weight );
-//      };
-//
-//      auto compute = [&] ( auto&& result, auto&& variant ) -> decltype(auto) {
-//
-//        return result + std::visit( integrate, variant );
-//      };
-//
-//      auto iter = this->tables().begin();
-//      auto result = std::visit( integrate, *iter );
-//      ++iter;
-//
-//      return std::accumulate( iter, this->tables().end(), result, compute );
-    }
-
-    /**
      *  @brief Calculate the integral over the table domain
      */
     auto integral() const {
 
-      return this->integrate( ConstantWeightFunction< X, double >{ 1. } );
+      return math::integrate( ConstantWeightFunction< X, double >{ 1. }, *this );
     }
 
-    /**
-     *  @brief Calculate the cumulative integral of w(x) * f(x) dx over the table domain
-     *
-     *  The weight function must implement the math::WeightFunctionBase interface.
-     *
-     *  @param[in] weight   the weight function
-     */
-    template < typename WeightFunction >
-    auto cumulativeIntegrate( const WeightFunction& weight ) const {
-
-      using I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< typename WeightFunction::YType >() );
-      std::vector< I > result( this->x().size(), I( 0. ) );
-      auto previous = result.begin();
-
-      auto integrate = [&] ( const auto& table ) {
-
-        auto rbegin = std::next( result.begin(), std::distance( this->x().begin(), table.x().begin() ) );
-        std::fill( previous, std::next( rbegin ), *previous );
-        table.cumulativeIntegrate( rbegin, weight );
-        previous = std::next( rbegin, table.numberPoints() - 1 );
-      };
-
-      for ( const auto& table : this->tables() ) {
-
-        std::visit( integrate, table );
-      }
-
-      return result;
-    }
 
     /**
      *  @brief Calculate the cumulative integral over the table domain
@@ -1142,37 +1084,7 @@ namespace math {
     template < typename I = decltype( std::declval< X >() * std::declval< Y >() ) >
     std::vector< I > cumulativeIntegral() const {
 
-      return this->cumulativeIntegrate( ConstantWeightFunction< X, double >{ 1. } );
-    }
-
-    /**
-     *  @brief Calculate the integral of w(x) * f(x) dx over a set of groups
-     *
-     *  The weight function must implement the WeightFunctionBase interface.
-     *
-     *  @param[in] weight       the weight function
-     *  @param[in] boundaries   the group boundaries
-     */
-    template < typename WeightFunction >
-    auto integrate( const WeightFunction& weight,
-                    const std::vector< X >& boundaries ) const {
-
-      return math::integrate( boundaries, weight, *this );
-
-//      using I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< typename WeightFunction::YType >() );
-//      std::vector< I > result( boundaries.size() - 1, I( 0. ) );
-//
-//      auto integrate = [&] ( const auto& table ) {
-//
-//        table.integrate( weight, boundaries, result );
-//      };
-//
-//      for ( const auto& table : this->tables() ) {
-//
-//        std::visit( integrate, table );
-//      }
-//
-//      return result;
+      return math::cumulativeIntegrate( this->x(), ConstantWeightFunction< X, double >{ 1. }, *this );
     }
 
     /**
@@ -1182,7 +1094,7 @@ namespace math {
      */
     X mean() const {
 
-      return this->integrate( MeanWeightFunction< X >{} ) / this->integral();
+      return math::integrate( MeanWeightFunction< X >{}, *this ) / this->integral();
     }
 
     using Parent::operator();
