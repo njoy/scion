@@ -4,7 +4,6 @@
 // system includes
 #include <algorithm>
 #include <vector>
-#include <iostream>
 
 // other includes
 #include "scion/math/PanelCursor.hpp"
@@ -13,6 +12,11 @@ namespace njoy {
 namespace scion {
 namespace math {
 
+  /**
+   *  @class
+   *  @brief Integrator object to calculate the integral of
+   *         w(x) * f(x) * ... * g(x) between user defined boundaries
+   */
   class Integrate {
 
     /* type aliases */
@@ -91,7 +95,8 @@ namespace math {
   public:
 
     /**
-     *  @brief Integrate w(x) * f(x) * ... * g(x) over a set of group boundaries
+     *  @brief Calculate the cumulative integral of w(x) * f(x) * ... * g(x) over a
+     *         set of group boundaries
      *
      *  @param weight       the weight function
      *  @param boundaries   the boundaries (at least 2 should be given)
@@ -117,7 +122,7 @@ namespace math {
 
         auto apply_walk = [&] ( const auto&... regions ) {
 
-          const typename Weight::XType end = std::min( { upper, regions.x().back()... } );
+          const X end = std::min( { upper, regions.x().back()... } );
           walk( boundaries, result, lower, end, group, weight, PanelCursor( regions, lower )... );
         };
 
