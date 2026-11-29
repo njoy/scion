@@ -34,14 +34,20 @@ namespace math {
 template < typename X, typename Y = X, typename Iter >
 Y horner( Iter first, Iter last, const X& x ) noexcept {
 
-  Y y = *first;
-  ++first;
-  for (; first != last; ++first) {
+  if ( first != last ) {
 
-    y *= x;
-    y += *first;
+    Y y = *first;
+    ++first;
+    for (; first != last; ++first) {
+
+      y = y * x + *first;
+    }
+    return y;
   }
-  return y;
+  else {
+
+    return Y( 0 );
+  }
 }
 
 /** @brief Horner evaluation of a polynomial series using a range
@@ -66,7 +72,7 @@ Y horner( Iter first, Iter last, const X& x ) noexcept {
 template < typename X, typename Y = X, typename Range >
 Y horner( const Range& coefficients, const X& x ) noexcept {
 
-  return horner( std::rbegin( coefficients ), std::rend( coefficients ), x );
+  return horner< X, Y >( std::rbegin( coefficients ), std::rend( coefficients ), x );
 }
 
 } // math namespace
