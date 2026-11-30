@@ -3,6 +3,7 @@
 
 // system includes
 #include <algorithm>
+#include <variant>
 #include <vector>
 
 // other includes
