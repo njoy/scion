@@ -106,7 +106,7 @@ add_cpp_test( scion.math.legendre                           scion/math/legendre.
 add_cpp_test( scion.math.newton                             scion/math/newton.test.cpp )
 add_cpp_test( scion.math.GroupedTable                       scion/math/GroupedTable.test.cpp )
 add_cpp_test( scion.math.Factorial                          scion/math/Factorial.test.cpp )
-add_cpp_test( scion.math.Integrate                          scion/math/CumulativeIntegrate.test.cpp )
+add_cpp_test( scion.math.Integrate                          scion/math/Integrate.test.cpp )
 add_cpp_test( scion.math.CumulativeIntegrate                scion/math/CumulativeIntegrate.test.cpp )
 add_cpp_test( scion.unionisation.Unioniser                  scion/unionisation/Unioniser.test.cpp )
 add_cpp_test( scion.verification.ranges                     scion/verification/ranges.test.cpp )
