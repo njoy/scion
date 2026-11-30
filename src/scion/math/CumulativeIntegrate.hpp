@@ -3,11 +3,13 @@
 
 // system includes
 #include <algorithm>
+#include <cassert>
 #include <variant>
 #include <vector>
 
 // other includes
 #include "scion/math/PanelCursor.hpp"
+#include "scion/verification/ranges.hpp"
 
 namespace njoy {
 namespace scion {
@@ -109,6 +111,8 @@ namespace math {
     std::vector< IntegralType< Weight, Tables... > >
     operator()( const std::vector< typename Weight::XType >& grid,
                 const Weight& weight, const Tables&... tables ) const {
+
+      assert( verification::isSorted( grid ) );
 
       using X = typename Weight::XType;
       using I = IntegralType< Weight, Tables... >;
