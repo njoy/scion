@@ -80,6 +80,7 @@ namespace math {
 
       while ( lower < end ) {
 
+        //! @todo verify performance and optimise if need be
         const typename Weight::XType upper = std::min( { end, boundaries[ group + 1 ], cursors.upper()... } );
 
         result[ group ] += weight.integral( lower, upper, cursors.panel()... );
