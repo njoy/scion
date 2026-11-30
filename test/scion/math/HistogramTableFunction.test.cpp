@@ -39,6 +39,8 @@ SCENARIO( "HistogramTableFunction" ) {
 
       THEN( "a HistogramTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::Histogram
+                        == HistogramTableFunction< double >::interpolation() );
         CHECK( InterpolationType::Histogram == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
@@ -119,6 +121,9 @@ SCENARIO( "HistogramTableFunction" ) {
 
       THEN( "a HistogramTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::Histogram
+                        == HistogramTableFunction< double, InterpolationTable< double >,
+                                                   XView, FView >::interpolation() );
         CHECK( InterpolationType::Histogram == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );

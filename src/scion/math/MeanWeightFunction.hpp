@@ -6,6 +6,12 @@
 // other includes
 #include "scion/math/WeightFunctionBase.hpp"
 #include "scion/integration.hpp"
+#include "scion/interpolation/Histogram.hpp"
+#include "scion/interpolation/LinearLinear.hpp"
+#include "scion/interpolation/LinearLogarithmic.hpp"
+#include "scion/interpolation/LogarithmicLinear.hpp"
+#include "scion/interpolation/LogarithmicLogarithmic.hpp"
+#include "scion/interpolation/CoulombPenetrability.hpp"
 
 namespace njoy {
 namespace scion {
@@ -41,6 +47,9 @@ namespace math {
       return x;
     }
 
+    // this line is required to avoid shadowing the function with the specialisations
+    using Parent::calculateIntegral;
+
     /**
      *  @brief Calculate the integral of the weight function over a panel
      *
@@ -58,14 +67,13 @@ namespace math {
      *
      *  @param xLeft    the left boundary of the panel
      *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param panel    the histogram panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateHistogramIntegral( const X& xLeft, const X& xRight,
-                                  const Y& yLeft, const Y& yRight ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::Histogram, X, Y >& panel ) const {
 
-      return integration::histogramMean( xLeft, xRight, yLeft, yRight );
+      return integration::histogramMean( xLeft, xRight, panel.yLeft(), panel.yRight() );
     }
 
     /**
@@ -73,14 +81,13 @@ namespace math {
      *
      *  @param xLeft    the left boundary of the panel
      *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param panel    the lin-lin panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateLinearLinearIntegral( const X& xLeft, const X& xRight,
-                                     const Y& yLeft, const Y& yRight ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::LinearLinear, X, Y >& panel ) const {
 
-      return integration::linLinMean( xLeft, xRight, yLeft, yRight );
+      return integration::linLinMean( xLeft, xRight, panel.yLeft(), panel.yRight() );
     }
 
     /**
@@ -88,14 +95,13 @@ namespace math {
      *
      *  @param xLeft    the left boundary of the panel
      *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param panel    the ln-log panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateLinearLogarithmicIntegral( const X& xLeft, const X& xRight,
-                                          const Y& yLeft, const Y& yRight ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::LinearLogarithmic, X, Y >& panel ) const {
 
-      return integration::linLogMean( xLeft, xRight, yLeft, yRight );
+      return integration::linLogMean( xLeft, xRight, panel.yLeft(), panel.yRight() );
     }
 
     /**
@@ -103,14 +109,13 @@ namespace math {
      *
      *  @param xLeft    the left boundary of the panel
      *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param panel    the log-lin panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateLogarithmicLinearIntegral( const X& xLeft, const X& xRight,
-                                          const Y& yLeft, const Y& yRight ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::LogarithmicLinear, X, Y >& panel ) const {
 
-      return integration::logLinMean( xLeft, xRight, yLeft, yRight );
+      return integration::logLinMean( xLeft, xRight, panel.yLeft(), panel.yRight() );
     }
 
     /**
@@ -118,14 +123,13 @@ namespace math {
      *
      *  @param xLeft    the left boundary of the panel
      *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the left y-value of the tabulated function
-     *  @param yRight   the right y-value of the tabulated function
+     *  @param panel    the log-log panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateLogarithmicLogarithmicIntegral( const X& xLeft, const X& xRight,
-                                               const Y& yLeft, const Y& yRight ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, Y >& panel ) const {
 
-      return integration::logLogMean( xLeft, xRight, yLeft, yRight );
+      return integration::logLogMean( xLeft, xRight, panel.yLeft(), panel.yRight() );
     }
 
     /**
@@ -133,16 +137,14 @@ namespace math {
      *
      *  @param xLeft       the left boundary of the panel
      *  @param xRight      the right boundary of the panel
-     *  @param yLeft       the left y-value of the tabulated function
-     *  @param yRight      the right y-value of the tabulated function
+     *  @param panel       the coulomb penetrability panel
      *  @param threshold   the reaction threshold
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< X >() ) >
-    I calculateCoulombPenetrabilityIntegral( const X& xLeft, const X& xRight,
-                                             const Y& yLeft, const Y& yRight,
-                                             const X& threshold ) const {
+    I calculateIntegral( const X& xLeft, const X& xRight,
+                         const interpolation::Panel< interpolation::CoulombPenetrability, X, Y >& panel ) const {
 
-      return integration::coulombMean( xLeft, xRight, yLeft, yRight, threshold,
+      return integration::coulombMean( xLeft, xRight, panel.yLeft(), panel.yRight(), panel.threshold(),
                                        this->tolerance() );
     }
 
@@ -168,12 +170,6 @@ namespace math {
     using Parent::tolerance;
     using Parent::operator();
     using Parent::integral;
-    using Parent::integrateHistogram;
-    using Parent::integrateLinearLinear;
-    using Parent::integrateLinearLogarithmic;
-    using Parent::integrateLogarithmicLinear;
-    using Parent::integrateLogarithmicLogarithmic;
-    using Parent::integrateCoulombPenetrability;
   };
 
 } // math namespace

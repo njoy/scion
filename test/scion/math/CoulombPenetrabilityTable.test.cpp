@@ -44,6 +44,8 @@ SCENARIO( "CoulombPenetrabilityTable" ) {
 
       THEN( "a CoulombPenetrabilityTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::CoulombPenetrability
+                        == CoulombPenetrabilityTable< double, double >::interpolation() );
         CHECK( InterpolationType::CoulombPenetrability == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );

@@ -5,6 +5,7 @@
 #include <cmath>
 
 // other includes
+#include "scion/interpolation/InterpolationType.hpp"
 
 namespace njoy {
 namespace scion {
@@ -19,6 +20,14 @@ namespace interpolation {
   public:
 
     /* methods */
+
+    /**
+     *  @brief Return the interpolation type
+     */
+    static constexpr InterpolationType type() noexcept {
+
+      return InterpolationType::CoulombPenetrability;
+    }
 
     /**
      *  @brief Perform Coulomb penetrability interpolation
