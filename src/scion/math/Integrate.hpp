@@ -141,7 +141,7 @@ namespace math {
      *
      *  @param weight       the weight function
      *  @param table        the first table used in the integration
-     *  @param table        the other tables used in the integration
+     *  @param tables       the other tables used in the integration
      */
     template < typename Weight, typename Table, typename... Tables >
     IntegralType< Weight, Table, Tables... >
