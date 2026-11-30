@@ -3,6 +3,7 @@
 
 // system includes
 #include <algorithm>
+#include <numeric>
 #include <optional>
 #include <tuple>
 #include <type_traits>
@@ -538,14 +539,6 @@ namespace math {
                           std::move( threshold ) );
     }
 
-    /**
-     *  @brief Return the interpolation tables
-     */
-    const std::vector< TableVariant >& tables() const noexcept {
-
-      return this->tables_;
-    }
-
     /* interface implementation functions */
 
     /**
@@ -775,6 +768,16 @@ namespace math {
     const std::vector< interpolation::InterpolationType >& interpolants() const noexcept {
 
       return this->interpolants_;
+    }
+
+    /**
+     *  @brief Return the interpolation tables
+     *
+     *  @todo make this private and use a friend statement once the integration functions work
+     */
+    const std::vector< TableVariant >& tables() const noexcept {
+
+      return this->tables_;
     }
 
     /**

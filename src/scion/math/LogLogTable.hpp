@@ -44,13 +44,16 @@ namespace math {
     /* interface implementation functions - inherited from the parent class */
 
     using Parent::interpolate;
-    using Parent::panel;
+    using Parent::makePanel;
 
   public:
 
     /* type aliases */
 
     using typename Parent::InterpolatorType;
+    using typename Parent::PanelType;
+    using typename Parent::XType;
+    using typename Parent::YType;
 
     /* constructor */
 
@@ -76,6 +79,10 @@ namespace math {
     using Parent::x;
     using Parent::y;
     using Parent::numberPoints;
+
+    using Parent::numberPanels;
+    using Parent::panel;
+
     using Parent::linearise;
     using Parent::operator();
     using Parent::lowerLimit;

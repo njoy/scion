@@ -57,98 +57,98 @@ namespace math {
     /**
      *  @brief Calculate the integral of the weight function over a panel
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a   the lower limit of the integral
+     *  @param b   the upper limit of the integral
      */
     template < typename I = decltype( std::declval< X >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight ) const {
+    I calculateIntegral( const X& a, const X& b ) const {
 
-      return integration::histogram( xLeft, xRight, this->constant(), this->constant() );
+      return integration::histogram( a, b, this->constant(), this->constant() );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using histogram interpolation
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param panel    the histogram panel
+     *  @param a       the lower limit of the integral
+     *  @param b       the upper limit of the integral
+     *  @param panel   the histogram panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::Histogram, X, Y >& panel ) const {
 
-      return this->constant() * integration::histogram( xLeft, xRight, panel.yLeft(), panel.yRight() );
+      return this->constant() * integration::histogram( a, b, panel( a ), panel( b ) );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using lin-lin interpolation
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param panel    the lin-lin panel
+     *  @param a       the lower limit of the integral
+     *  @param b       the upper limit of the integral
+     *  @param panel   the lin-lin panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::LinearLinear, X, Y >& panel ) const {
 
-      return this->constant() * integration::linlin( xLeft, xRight, panel.yLeft(), panel.yRight() );
+      return this->constant() * integration::linlin( a, b, panel( a ), panel( b ) );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using lin-log interpolation
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param panel    the lin-log panel
+     *  @param a       the lower limit of the integral
+     *  @param b       the upper limit of the integral
+     *  @param panel   the lin-log panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::LinearLogarithmic, X, Y >& panel ) const {
 
-      return this->constant() * integration::linlog( xLeft, xRight, panel.yLeft(), panel.yRight() );
+      return this->constant() * integration::linlog( a, b, panel( a ), panel( b ) );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using log-lin interpolation
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param panel    the log-lin panel
+     *  @param a       the lower limit of the integral
+     *  @param b       the upper limit of the integral
+     *  @param panel   the log-lin panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::LogarithmicLinear, X, Y >& panel ) const {
 
-      return this->constant() * integration::loglin( xLeft, xRight, panel.yLeft(), panel.yRight() );
+      return this->constant() * integration::loglin( a, b, panel( a ), panel( b ) );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using log-log interpolation
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param panel    the log-log panel
+     *  @param a       the lower limit of the integral
+     *  @param b       the upper limit of the integral
+     *  @param panel   the log-log panel
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, Y >& panel ) const {
 
-      return this->constant() * integration::loglog( xLeft, xRight, panel.yLeft(), panel.yRight() );
+      return this->constant() * integration::loglog( a, b, panel( a ), panel( b ) );
     }
 
     /**
      *  @brief Integrate w(x) * f(x) over a panel using Coulomb penetrability interpolation
      *
-     *  @param xLeft       the left boundary of the panel
-     *  @param xRight      the right boundary of the panel
+     *  @param a           the lower limit of the integral
+     *  @param b           the upper limit of the integral
      *  @param panel       the Coulomb penetrability panel
      *  @param threshold   the reaction threshold
      */
     template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight,
+    I calculateIntegral( const X& a, const X& b,
                          const interpolation::Panel< interpolation::CoulombPenetrability, X, Y >& panel ) const {
 
-      return this->constant() * integration::coulomb( xLeft, xRight, panel.yLeft(), panel.yRight(), panel.threshold(),
+      return this->constant() * integration::coulomb( a, b, panel( a ), panel( b ), panel.threshold(),
                                                       this->tolerance() );
     }
 

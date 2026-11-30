@@ -95,6 +95,7 @@ add_cpp_test( scion.math.LogLinearTableFunction             scion/math/LogLinear
 add_cpp_test( scion.math.LogLogTable                        scion/math/LogLogTable.test.cpp )
 add_cpp_test( scion.math.LogLogTableFunction                scion/math/LogLogTableFunction.test.cpp )
 add_cpp_test( scion.math.CoulombPenetrabilityTable          scion/math/CoulombPenetrabilityTable.test.cpp )
+add_cpp_test( scion.math.PanelCursor                        scion/math/PanelCursor.test.cpp )
 add_cpp_test( scion.math.PolynomialSeries                   scion/math/PolynomialSeries.test.cpp )
 add_cpp_test( scion.math.PolynomialSeriesRatio              scion/math/PolynomialSeriesRatio.test.cpp )
 add_cpp_test( scion.math.chebyshev                          scion/math/chebyshev.test.cpp )

@@ -81,8 +81,8 @@ namespace math {
      *  @param[in] yRight   the right value on the y interval
      */
     interpolation::Panel< interpolation::CoulombPenetrability, X, Y >
-    panel( const X& xLeft, const X& xRight,
-           const Y& yLeft, const Y& yRight ) const noexcept {
+    makePanel( const X& xLeft, const X& xRight,
+               const Y& yLeft, const Y& yRight ) const noexcept {
 
       return { xLeft, xRight, yLeft, yRight, this->threshold() };
     }
@@ -92,6 +92,9 @@ namespace math {
     /* type aliases */
 
     using typename Parent::InterpolatorType;
+    using typename Parent::PanelType;
+    using typename Parent::XType;
+    using typename Parent::YType;
 
     /* constructor */
 
@@ -128,6 +131,10 @@ namespace math {
     using Parent::x;
     using Parent::y;
     using Parent::numberPoints;
+
+    using Parent::numberPanels;
+    using Parent::panel;
+
     using Parent::linearise;
     using Parent::operator();
     using Parent::lowerLimit;

@@ -2,6 +2,7 @@
 #define NJOY_SCION_MATH_SINGLETABLEBASE
 
 // system includes
+#include <cassert>
 
 // other includes
 #include "tools/Log.hpp"
@@ -162,8 +163,8 @@ namespace math {
      *  @param[in] yRight   the right value on the y interval
      */
     static constexpr interpolation::Panel< Interpolator, X, Y >
-    panel( const X& xLeft, const X& xRight,
-           const Y& yLeft, const Y& yRight ) noexcept {
+    makePanel( const X& xLeft, const X& xRight,
+               const Y& yLeft, const Y& yRight ) noexcept {
 
       return interpolation::Panel< Interpolator, X, Y >( xLeft, xRight, yLeft, yRight );
     }
@@ -173,6 +174,9 @@ namespace math {
     /* type aliases */
 
     using InterpolatorType = Interpolator;
+    using PanelType = interpolation::Panel< InterpolatorType, X, Y >;
+    using typename Parent::XType;
+    using typename Parent::YType;
 
     /* methods */
 
@@ -209,6 +213,14 @@ namespace math {
     }
 
     /**
+     *  @brief Return the number of panels in the table
+     */
+    std::size_t numberPanels() const noexcept {
+
+      return this->numberPoints() - 1;
+    }
+
+    /**
      *  @brief Evaluate the function for a value of x
      *
      *  @param x   the value to be evaluated
@@ -237,6 +249,20 @@ namespace math {
         return static_cast< const Derived* >( this )->interpolate( x, *std::prev( xIter ), *xIter,
                                                                    *std::prev( yIter ), *yIter );
       }
+    }
+
+    /**
+     *  @brief Return the panel with the requested index
+     *
+     *  @param[in] i   the index of the panel
+     */
+    PanelType panel( std::size_t i ) const {
+
+      assert( i < this->numberPanels() );
+
+      return static_cast< const Derived* >( this )->makePanel(
+                 this->x()[i], this->x()[i+1],
+                 this->y()[i], this->y()[i+1] );
     }
 
     /**
@@ -276,7 +302,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->makePanel( xLeft, xRight, yLeft, yRight ) );
       };
       return integration::integral( this->x(), this->y(), integrator );
     }
@@ -293,7 +319,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->makePanel( xLeft, xRight, yLeft, yRight ) );
       };
       return integration::cumulativeIntegral( this->x(), this->y(), rbegin, integrator );
     }
@@ -318,7 +344,7 @@ namespace math {
       auto integrator = [&] ( const X& xLeft, const X& xRight,
                               const Y& yLeft, const Y& yRight ) -> decltype(auto) {
 
-        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->panel( xLeft, xRight, yLeft, yRight ) );
+        return weight.integral( xLeft, xRight, static_cast< const Derived* >( this )->makePanel( xLeft, xRight, yLeft, yRight ) );
       };
       integration::integral( this->x(), this->y(), boundaries, integrals,
                              interpolator, integrator );

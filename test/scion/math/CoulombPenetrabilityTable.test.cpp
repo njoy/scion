@@ -48,6 +48,7 @@ SCENARIO( "CoulombPenetrabilityTable" ) {
                         == CoulombPenetrabilityTable< double, double >::interpolation() );
         CHECK( InterpolationType::CoulombPenetrability == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
+        CHECK( 3 == chunk.numberPanels() );
         CHECK( 4 == chunk.x().size() );
         CHECK( 4 == chunk.y().size() );
         CHECK_THAT( 2., WithinRel( chunk.x()[0] ) );
@@ -63,6 +64,27 @@ SCENARIO( "CoulombPenetrabilityTable" ) {
 
         CHECK_THAT( 2., WithinRel( chunk.lowerLimit() ) );
         CHECK_THAT( 7., WithinRel( chunk.upperLimit() ) );
+      } // THEN
+
+      THEN( "panels can be created from the table" ) {
+
+        auto first = chunk.panel( 0 );
+        CHECK_THAT( 2.                , WithinRel( first.xLeft() ) );
+        CHECK_THAT( 3.                , WithinRel( first.xRight() ) );
+        CHECK_THAT( 10.               , WithinRel( first.yLeft() ) );
+        CHECK_THAT( 17.735176446201578, WithinRel( first.yRight() ) );
+        CHECK_THAT( 0.3               , WithinRel( first.threshold() ) );
+        CHECK( InterpolationType::CoulombPenetrability == first.type() );
+        CHECK_THAT( 14.189529370969545, WithinRel( first( 2.5 ) ) );
+
+        auto last = chunk.panel( 2 );
+        CHECK_THAT( 5.                , WithinRel( last.xLeft() ) );
+        CHECK_THAT( 7.                , WithinRel( last.xRight() ) );
+        CHECK_THAT( 26.437218001252052, WithinRel( last.yLeft() ) );
+        CHECK_THAT( 30.               , WithinRel( last.yRight() ) );
+        CHECK_THAT( 0.3               , WithinRel( last.threshold() ) );
+        CHECK( InterpolationType::CoulombPenetrability == last.type() );
+        CHECK_THAT( 28.629920001279022, WithinRel( last( 6. ) ) );
       } // THEN
 
       THEN( "a CoulombPenetrabilityTable can be evaluated" ) {
