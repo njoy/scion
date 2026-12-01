@@ -53,9 +53,9 @@ Y clenshaw( Iter first, Iter last, FunctorA&& a, FunctorB&& b,
   if ( first != last ) {
 
     std::size_t n = std::distance( first, last ) - 1;
-    if (0 != n) {
+    if ( 0 != n ) {
 
-      Y y = Y (0 );
+      Y y = Y ( 0 );
       Y y2 = y;
       Y y1 = *first;
       ++first;
