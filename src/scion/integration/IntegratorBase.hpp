@@ -26,15 +26,18 @@ namespace integration {
     /**
      *  @brief Perform integration
      *
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     *  @param[in] yLeft    the left value on the y interval
-     *  @param[in] yRight   the right value on the y interval
+     *  @param[in] xLeft       the left value on the x interval
+     *  @param[in] xRight      the right value on the x interval
+     *  @param[in] yLeft       the left value on the y interval
+     *  @param[in] yRight      the right value on the y interval
+     *  @param[in] arguments   the additional arguments that might be needed
      */
     template < typename X, typename Y,
-               typename I = decltype( std::declval< X >() * std::declval< Y >() ) >
+               typename I = decltype( std::declval< X >() * std::declval< Y >() ),
+               typename... Arguments >
     I operator()( const X& xLeft, const X& xRight,
-                  const Y& yLeft, const Y& yRight ) const {
+                  const Y& yLeft, const Y& yRight,
+                  const Arguments&... arguments ) const {
 
       if ( xLeft == xRight ) {
 
@@ -42,7 +45,7 @@ namespace integration {
       }
       else {
 
-        return static_cast< const Derived* >( this )->integrate( xLeft, xRight, yLeft, yRight );
+        return static_cast< const Derived* >( this )->integrate( xLeft, xRight, yLeft, yRight, arguments... );
       }
     }
   };

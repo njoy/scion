@@ -2,15 +2,15 @@
 #define NJOY_SCION_MATH_WEIGHTFUNCTIONBASE
 
 // system includes
+#include <cassert>
+#include <type_traits>
 #include <utility>
 
 // other includes
+#include "scion/interpolation/Panel.hpp"
 #include "scion/interpolation/Histogram.hpp"
-#include "scion/interpolation/LinearLinear.hpp"
-#include "scion/interpolation/LinearLogarithmic.hpp"
 #include "scion/interpolation/LogarithmicLinear.hpp"
 #include "scion/interpolation/LogarithmicLogarithmic.hpp"
-#include "scion/interpolation/CoulombPenetrability.hpp"
 #include "scion/integration/AdaptiveGaussLobatto.hpp"
 
 namespace njoy {
@@ -23,15 +23,17 @@ namespace math {
    *
    *  This base class provides the interface for analytical weight functions used in
    *  integration of tabulated data. Weight functions can be used to calculate
-   *  integrals of the form w(x) f(x) dx where f(x) is tabulated data.
+   *  integrals of the form w(x) f(x) dx where f(x) is tabulated data. The left and right
+   *  boundaries of the panels do not have to be equal to the limits a and b of the integral,
+   *  but those limits must lie within each panel.
    *
    *  Any class deriving from this base class must implement an evaluate() and can
-   *  implement calculateIntegral(), calculateHistogramIntegral(),
-   *  calculateLinearLinearIntegral(), calculateLinearLogarithmicIntegral(),
-   *  calculateLogarithmicLinearIntegral(), calculateLogarithmicLogarithmicIntegral()
-   *  and calculateCoulombPenetrabilityIntegral() function. If the derived class does
-   *  not implement these, they will default to numerical integration using adaptive
-   *  Gauss-Lobatto.
+   *  implement calculateIntegral() for any combination of panels. If the derived class does
+   *  not implement these, calculateIntegral() will default to numerical integration using
+   *  adaptive Gauss-Lobatto quadrature.
+   *
+   *  It is important to note that calculateIntegral() should use the panel's values at the
+   *  integration limits a and b instead of the panel yLeft() and yRight() values.
    */
   template < typename Derived, typename X, typename W,
              typename T = decltype( std::declval< X >() / std::declval< X >() ) >
@@ -62,222 +64,96 @@ namespace math {
     /* default implementation for imposed interface functions */
 
     /**
-     *  @brief Calculate the integral of the weight function over a panel
+     *  @brief Integrate w(x) * f(x) * ... * g(x) for any number of tabulated functions
      *
      *  This is the default implementation that uses adaptive Gauss-Lobatto
      *  quadrature. Omitting the implementation of this function in the derived
      *  class will lead to this function to be called instead.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
+     *  @param panels   the panel instances for each tabulated function f(x), ..., g(x)
      */
-    template < typename I = decltype( std::declval< X >() * std::declval< W >() ) >
-    I calculateIntegral( const X& xLeft, const X& xRight ) const {
+    template < typename... Panels,
+               typename I = decltype( ( ( std::declval< X >() * std::declval< W >() )
+                                        * ... * std::declval< typename Panels::YType >() ) ) >
+    I calculateIntegral( const X& a, const X& b, const Panels&... panels ) const {
 
-      if ( xLeft == xRight ) {
+      if ( a == b ) {
 
         return I( 0 );
       }
       else {
 
-        integration::AdaptiveGaussLobatto< X, W > integrator;
-        auto functor = [&] ( const X& x ) { return this->operator()( x ); };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
+        using F = std::decay_t< decltype( ( std::declval< W >() * ... * std::declval< typename Panels::YType >() ) ) >;
+        integration::AdaptiveGaussLobatto< X, F > integrator;
+        auto functor = [&] ( const X& x ) { return ( this->operator()( x ) * ... * panels( x ) ); };
+        return integrator( functor, a, b, this->tolerance() );
       }
     }
 
     /**
-     *  @brief Integrate w(x) * f(x) over a panel using histogram interpolation
+     *  @brief Integrate w(x) * f(x) * g(x) with f(x) a histogram
      *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
+     *  This function simplifies the integral function by multiplying the constant value
+     *  of f(x) with w(x) g(x).
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
+     *  @param f        the first panel
+     *  @param g        the second panel
      */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateHistogramIntegral( const X& xLeft, const X& xRight,
-                                  const Y& yLeft, const Y& yRight ) const {
+    template < typename FY, typename GPanel,
+               typename I = decltype( std::declval< X >() * std::declval< W >()
+                                      * std::declval< FY >() * std::declval< typename GPanel::YType >() ) >
+    I calculateIntegral( const X& a, const X& b,
+                         const interpolation::Panel< interpolation::Histogram, X, FY >& f, const GPanel& g ) const {
 
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::histogram( x, xLeft, xRight, yLeft, yRight );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
+      return f.yLeft() * this->integral( a, b, g );
     }
 
     /**
-     *  @brief Integrate w(x) * f(x) over a panel using lin-lin interpolation
+     *  @brief Integrate w(x) * f(x) * g(x) with both f(x) and g(x) log-lin panels
      *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
+     *  This function simplifies the integral function by folding f(x) and g(x) into a
+     *  single log-lin panel.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param a   the lower limit of the integral
+     *  @param b   the upper limit of the integral
+     *  @param f   the first panel
+     *  @param g   the second panel
      */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateLinearLinearIntegral( const X& xLeft, const X& xRight,
-                                     const Y& yLeft, const Y& yRight ) const {
+    template < typename FY, typename GY >
+    auto calculateIntegral( const X& a, const X& b,
+                            const interpolation::Panel< interpolation::LogarithmicLinear, X, FY >& f,
+                            const interpolation::Panel< interpolation::LogarithmicLinear, X, GY >& g ) const {
 
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::linlin( x, xLeft, xRight, yLeft, yRight );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
+      using Y = decltype( std::declval< FY >() * std::declval< GY >() );
+      return this->integral( a, b,
+                             interpolation::Panel< interpolation::LogarithmicLinear, X, Y >(
+                                 a, b, f( a ) * g( a ), f( b ) * g( b ) ) );
     }
 
     /**
-     *  @brief Integrate w(x) * f(x) over a panel using lin-log interpolation
+     *  @brief Integrate w(x) * f(x) * g(x) with both f(x) and g(x) log-log panels
      *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
+     *  This function simplifies the integral function by folding f(x) and g(x) into a
+     *  single log-log panel.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
+     *  @param f        the first panel
+     *  @param g        the second panel
      */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateLinearLogarithmicIntegral( const X& xLeft, const X& xRight,
-                                          const Y& yLeft, const Y& yRight ) const {
+    template < typename FY, typename GY >
+    auto calculateIntegral( const X& a, const X& b,
+                            const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, FY >& f,
+                            const interpolation::Panel< interpolation::LogarithmicLogarithmic, X, GY >& g ) const {
 
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::linlog( x, xLeft, xRight, yLeft, yRight );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using log-lin interpolation
-     *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
-     *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateLogarithmicLinearIntegral( const X& xLeft, const X& xRight,
-                                          const Y& yLeft, const Y& yRight ) const {
-
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::loglin( x, xLeft, xRight, yLeft, yRight );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using log-log interpolation
-     *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
-     *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the left y-value of the tabulated function
-     *  @param yRight   the right y-value of the tabulated function
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateLogarithmicLogarithmicIntegral( const X& xLeft, const X& xRight,
-                                               const Y& yLeft, const Y& yRight ) const {
-
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::loglog( x, xLeft, xRight, yLeft, yRight );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using Coulomb penetrability interpolation
-     *
-     *  This is the default implementation that uses adaptive Gauss-Lobatto
-     *  quadrature. Omitting the implementation of this function in the derived
-     *  class will lead to this function to be called instead.
-     *
-     *  @param xLeft       the left boundary of the panel
-     *  @param xRight      the right boundary of the panel
-     *  @param yLeft       the tabulated function value at the left boundary of the panel
-     *  @param yRight      the tabulated function value at the right boundary of the panel
-     *  @param threshold   the reaction threshold
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I calculateCoulombPenetrabilityIntegral( const X& xLeft, const X& xRight,
-                                             const Y& yLeft, const Y& yRight,
-                                             const X& threshold ) const {
-
-      if ( xLeft == xRight ) {
-
-        return I( 0 );
-      }
-      else {
-
-        using F = decltype( std::declval< Y >() * std::declval< W >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        auto functor = [&] ( const X& x ) {
-
-          return this->operator()( x ) * interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, threshold );
-        };
-        return integrator( functor, xLeft, xRight, this->tolerance() );
-      }
+      using Y = decltype( std::declval< FY >() * std::declval< GY >() );
+      return this->integral( a, b,
+                             interpolation::Panel< interpolation::LogarithmicLogarithmic, X, Y >(
+                                 a, b, f( a ) * g( a ), f( b ) * g( b ) ) );
     }
 
   public:
@@ -308,107 +184,53 @@ namespace math {
     }
 
     /**
-     *  @brief Calculate the integral of the weight function over a panel
+     *  @brief Integrate w(x) * f(x) * ... * g(x) for any number of tabulated functions
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
+     *  This is the default implementation that uses adaptive Gauss-Lobatto
+     *  quadrature. Omitting the implementation of this function in the derived
+     *  class will lead to this function to be called instead.
+     *
+     *  @param a        the lower limit of the integral
+     *  @param b        the upper limit of the integral
+     *  @param panels   the panel instances for each tabulated function f(x), ..., g(x)
      */
-    template < typename I = decltype( std::declval< X >() * std::declval< W >() ) >
-    I integral( const X& xLeft, const X& xRight ) const {
+    template < typename... Panels,
+               typename I = decltype( ( ( std::declval< X >() * std::declval< W >() )
+                                        * ... * std::declval< typename Panels::YType >() ) ) >
+    I integral( const X& a, const X& b, const Panels&... panels ) const {
 
-      return static_cast< const Derived* >( this )->calculateIntegral( xLeft, xRight );
+      assert( ( ( a >= panels.xLeft() && b <= panels.xRight() ) && ... ) );
+
+      return static_cast< const Derived* >( this )->calculateIntegral( a, b, panels... );
     }
 
     /**
-     *  @brief Integrate w(x) * f(x) over a panel using histogram interpolation
+     *  @brief Integrate w(x) * f(x) * g(x)
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateHistogram( const X& xLeft, const X& xRight,
-                          const Y& yLeft, const Y& yRight ) const {
-
-      return static_cast< const Derived* >( this )->calculateHistogramIntegral( xLeft, xRight, yLeft, yRight );
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using lin-lin interpolation
+     *  This function swaps the panels if the panel for g(x) has an interpolation type
+     *  that is less than the panel for f(x). This allows us to implement a subset of
+     *  override functions in the derived class instead of the full matrix for 2 panels.
      *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
+     *  @param a   the lower limit of the integral
+     *  @param b   the upper limit of the integral
+     *  @param f   the first panel
+     *  @param g   the second panel
      */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateLinearLinear( const X& xLeft, const X& xRight,
-                             const Y& yLeft, const Y& yRight ) const {
+    template < typename FPanel, typename GPanel,
+               typename I = decltype( std::declval< X >() * std::declval< W >()
+                                      * std::declval< typename FPanel::YType >() * std::declval< typename GPanel::YType >() ) >
+    I integral( const X& a, const X& b, const FPanel& f, const GPanel& g ) const {
 
-      return static_cast< const Derived* >( this )->calculateLinearLinearIntegral( xLeft, xRight, yLeft, yRight );
-    }
+      assert( ( a >= f.xLeft() && b <= f.xRight() ) && ( a >= g.xLeft() && b <= g.xRight() ) );
 
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using lin-log interpolation
-     *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateLinearLogarithmic( const X& xLeft, const X& xRight,
-                                  const Y& yLeft, const Y& yRight ) const {
+      if constexpr ( GPanel::type() < FPanel::type() ) {
 
-      return static_cast< const Derived* >( this )->calculateLinearLogarithmicIntegral( xLeft, xRight, yLeft, yRight );
-    }
+        return static_cast< const Derived* >( this )->calculateIntegral( a, b, g, f );
+      }
+      else {
 
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using log-lin interpolation
-     *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the tabulated function value at the left boundary of the panel
-     *  @param yRight   the tabulated function value at the right boundary of the panel
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateLogarithmicLinear( const X& xLeft, const X& xRight,
-                                  const Y& yLeft, const Y& yRight ) const {
-
-      return static_cast< const Derived* >( this )->calculateLogarithmicLinearIntegral( xLeft, xRight, yLeft, yRight );
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using log-log interpolation
-     *
-     *  @param xLeft    the left boundary of the panel
-     *  @param xRight   the right boundary of the panel
-     *  @param yLeft    the left y-value of the tabulated function
-     *  @param yRight   the right y-value of the tabulated function
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateLogarithmicLogarithmic( const X& xLeft, const X& xRight,
-                                       const Y& yLeft, const Y& yRight ) const {
-
-      return static_cast< const Derived* >( this )->calculateLogarithmicLogarithmicIntegral( xLeft, xRight, yLeft, yRight );
-    }
-
-    /**
-     *  @brief Integrate w(x) * f(x) over a panel using CoulombPenetrability interpolation
-     *
-     *  @param xLeft       the left boundary of the panel
-     *  @param xRight      the right boundary of the panel
-     *  @param yLeft       the tabulated function value at the left boundary of the panel
-     *  @param yRight      the tabulated function value at the right boundary of the panel
-     *  @param threshold   the reaction threshold
-     */
-    template < typename Y, typename I = decltype( std::declval< X >() * std::declval< Y >() * std::declval< W >() ) >
-    I integrateCoulombPenetrability( const X& xLeft, const X& xRight,
-                                     const Y& yLeft, const Y& yRight,
-                                     const X& threshold ) const {
-
-      return static_cast< const Derived* >( this )->calculateCoulombPenetrabilityIntegral( xLeft, xRight, yLeft, yRight, threshold );
+        return static_cast< const Derived* >( this )->calculateIntegral( a, b, f, g );
+      }
     }
   };
 

@@ -28,8 +28,8 @@ SCENARIO( "CoulombPenetrability" ) {
         double threshold = 0.3;
 
         // different x values
-        CHECK_THAT( 116.47154112769871, WithinRel( integrator( xLeft, xRight, yLeft, yRight, threshold ), 1e-8 ) );
-        CHECK_THAT( 41.940807945697813, WithinRel( integrator( 2.4, 4.5, 13.40080679, 24.91047597, threshold ), 1e-8 ) );
+        CHECK_THAT( 116.47154112769871, WithinRel( integrator( xLeft, xRight, yLeft, yRight, threshold ) ) );
+        CHECK_THAT( 41.940807945697813, WithinRel( integrator( 2.4, 4.5, 13.40080679, 24.91047597, threshold ) ) );
 
         // equal x values
         CHECK_THAT( 0., WithinRel( integrator( xLeft, xLeft, yLeft, yLeft, threshold ) ) );
@@ -50,8 +50,8 @@ SCENARIO( "CoulombPenetrability" ) {
         double threshold = 0.3;
 
         // different x values
-        CHECK_THAT( 116.47154112769871, WithinRel( integration::coulomb( xLeft, xRight, yLeft, yRight, threshold ), 1e-8 ) );
-        CHECK_THAT( 41.940807945697813, WithinRel( integration::coulomb( 2.4, 4.5, 13.40080679, 24.91047597, threshold ), 1e-8 ) );
+        CHECK_THAT( 116.47154112769871, WithinRel( integration::coulomb( xLeft, xRight, yLeft, yRight, threshold ) ) );
+        CHECK_THAT( 41.940807945697813, WithinRel( integration::coulomb( 2.4, 4.5, 13.40080679, 24.91047597, threshold ) ) );
 
         // equal x values
         CHECK_THAT( 0., WithinRel( integration::coulomb( xLeft, xLeft, yLeft, yRight, threshold ) ) );

@@ -24,6 +24,14 @@ namespace interpolation {
     /* interface implementation functions */
 
     /**
+     *  @brief Return the interpolation type
+     */
+    static constexpr InterpolationType enumerator() noexcept {
+
+      return InterpolationType::LogLog;
+    }
+
+    /**
      *  @brief Perform logarithmic-logarithmic interpolation (ln(y) is linear in ln(x))
      *
      *  @param[in] x        the value of x
@@ -37,13 +45,25 @@ namespace interpolation {
                    const X& xLeft, const X& xRight,
                    const Y& yLeft, const Y& yRight ) const noexcept {
 
-      return yLeft * std::exp( std::log( x / xLeft )
-                               * std::log( yRight / yLeft )
-                               / std::log( xRight / xLeft ) );
+      if ( x == xLeft ) {
+
+        return yLeft;
+      }
+      else if ( x == xRight ) {
+
+        return yRight;
+      }
+      else {
+
+        return yLeft * std::exp( std::log( x / xLeft )
+                                 * std::log( yRight / yLeft )
+                                 / std::log( xRight / xLeft ) );
+      }
     }
 
   public:
 
+    using InterpolatorBase::type;
     using InterpolatorBase::operator();
   };
 

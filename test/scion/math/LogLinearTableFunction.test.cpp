@@ -39,6 +39,8 @@ SCENARIO( "LogLinearTableFunction" ) {
 
       THEN( "a LogLinearTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::LogLinear
+                        == LogLinearTableFunction< double >::interpolation() );
         CHECK( InterpolationType::LogLinear == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );
@@ -119,6 +121,9 @@ SCENARIO( "LogLinearTableFunction" ) {
 
       THEN( "a LogLinearTable can be constructed and members can be tested" ) {
 
+        STATIC_REQUIRE( interpolation::InterpolationType::LogLinear
+                        == LogLinearTableFunction< double, InterpolationTable< double >,
+                                                   XView, FView >::interpolation() );
         CHECK( InterpolationType::LogLinear == chunk.interpolation() );
         CHECK( 4 == chunk.numberPoints() );
         CHECK( 4 == chunk.x().size() );

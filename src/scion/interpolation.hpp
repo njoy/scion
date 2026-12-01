@@ -6,3 +6,4 @@
 #include "scion/interpolation/LogarithmicLinear.hpp"
 #include "scion/interpolation/LogarithmicLogarithmic.hpp"
 #include "scion/interpolation/CoulombPenetrability.hpp"
+#include "scion/interpolation/Panel.hpp"

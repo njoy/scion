@@ -5,9 +5,7 @@
 #include <vector>
 
 // other includes
-#include "scion/interpolation/InterpolationType.hpp"
 #include "scion/interpolation/Histogram.hpp"
-#include "scion/linearisation/ToleranceConvergence.hpp"
 #include "scion/math/SingleTableFunctionBase.hpp"
 
 namespace njoy {
@@ -27,52 +25,31 @@ namespace math {
              typename FContainer = std::vector< F > >
   class HistogramTableFunction :
     public SingleTableFunctionBase< HistogramTableFunction< X, F, XContainer, FContainer >,
-                                    X, F, XContainer, FContainer > {
+                                    interpolation::Histogram, X, F, XContainer, FContainer > {
 
     /* friend declarations */
 
     friend class SingleTableFunctionBase< HistogramTableFunction< X, F, XContainer, FContainer >,
-                                          X, F, XContainer, FContainer >;
+                                          interpolation::Histogram, X, F, XContainer, FContainer >;
 
     /* type aliases */
 
     using Parent = SingleTableFunctionBase< HistogramTableFunction< X, F, XContainer, FContainer >,
-                                            X, F, XContainer, FContainer >;
+                                            interpolation::Histogram, X, F, XContainer, FContainer >;
 
     /* fields */
 
     /* auxiliary function */
 
-    /* interface implementation functions */
+    /* interface implementation functions - inherited from the parent class */
 
-    /**
-     *  @brief Return the interpolation type
-     */
-    static constexpr interpolation::InterpolationType type() noexcept {
-
-      return interpolation::InterpolationType::Histogram;
-    }
-
-    /**
-     *  @brief Interpolate
-     *
-     *  @param[in] x        the value of x
-     *  @param[in] y        the value of y
-     *  @param[in] xLeft    the left value on the x interval
-     *  @param[in] xRight   the right value on the x interval
-     *  @param[in] fLeft    the left function on the y axis
-     *  @param[in] fRight   the right function on the y axis
-     */
-    template < typename Y, typename FLeft, typename FRight = FLeft,
-               typename Z = decltype( std::declval< FLeft >()( std::declval< Y >() ) ) >
-    static constexpr Z interpolate( const X& x, const Y& y,
-                                    const X& xLeft, const X& xRight,
-                                    const FLeft& fLeft, const FRight& fRight ) noexcept {
-
-      return interpolation::histogram( x, y, xLeft, xRight, fLeft, fRight );
-    }
+    using Parent::interpolate;
 
   public:
+
+    /* type aliases */
+
+    using typename Parent::InterpolatorType;
 
     /* constructor */
 

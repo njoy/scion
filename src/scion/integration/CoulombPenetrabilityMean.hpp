@@ -2,9 +2,12 @@
 #define NJOY_SCION_INTEGRATION_COULOMBPENETRABILITYMEAN
 
 // system includes
+#include <cassert>
 
 // other includes
-#include "scion/integration/CoulombPenetrability.hpp"
+#include "scion/interpolation/CoulombPenetrability.hpp"
+#include "scion/integration/AdaptiveGaussLobatto.hpp"
+#include "scion/integration/IntegratorBase.hpp"
 
 namespace njoy {
 namespace scion {
@@ -20,9 +23,12 @@ namespace integration {
    *  @todo the integral has a closed form using the exponential integrals E1 and E3
    *        of a real argument
    */
-  class CoulombPenetrabilityMean {
+  class CoulombPenetrabilityMean : public IntegratorBase< CoulombPenetrabilityMean > {
 
-  public:
+    /* friend declarations */
+    friend class IntegratorBase< CoulombPenetrabilityMean >;
+
+    /* interface implementation functions */
 
     /**
      *  @brief Perform Coulomb Penetrability integration of x * f(x)
@@ -37,26 +43,25 @@ namespace integration {
     template < typename X, typename Y,
                typename I = decltype( std::declval< X >() * std::declval< X >() * std::declval< Y >() ),
                typename T = decltype( std::declval< X >() / std::declval< X >() ) >
-    I operator()( const X& xLeft, const X& xRight,
-                  const Y& yLeft, const Y& yRight,
-                  const X& threshold, const T& tolerance = T( 1e-8 ) ) const {
+    I integrate( const X& xLeft, const X& xRight,
+                 const Y& yLeft, const Y& yRight,
+                 const X& threshold, const T& tolerance = T( 1e-8 ) ) const {
 
-      if ( xLeft == xRight ) {
+      assert( threshold < xLeft );
 
-        return I( 0. );
-      }
-      else {
+      auto functor = [&] ( const X& x ) {
 
-        auto functor = [&] ( const X& x ) {
+        return x * interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, threshold );
+      };
 
-          return x * interpolation::coulomb( x, xLeft, xRight, yLeft, yRight, threshold );
-        };
-
-        using F = decltype( std::declval< X >() * std::declval< Y >() );
-        integration::AdaptiveGaussLobatto< X, F > integrator;
-        return integrator( functor, xLeft, xRight, tolerance );
-      }
+      using F = decltype( std::declval< X >() * std::declval< Y >() );
+      integration::AdaptiveGaussLobatto< X, F > integrator;
+      return integrator( functor, xLeft, xRight, tolerance );
     }
+
+  public:
+
+    using IntegratorBase::operator();
   };
 
   // integration function
