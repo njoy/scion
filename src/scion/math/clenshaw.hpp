@@ -50,27 +50,34 @@ template < typename X, typename Y = X, typename Iter,
 Y clenshaw( Iter first, Iter last, FunctorA&& a, FunctorB&& b,
             const Y& f0, const Y& f1, const X& x ) noexcept {
 
-  unsigned int n = std::distance(first, last) - 1;
-  if (0 != n) {
+  if ( first != last ) {
 
-    Y y = Y(0.0);
-    Y y2 = y;
-    Y y1 = *first;
-    ++first;
-    --n;
-    --last;
-    for ( ; first != last; ++first ) {
+    std::size_t n = std::distance( first, last ) - 1;
+    if ( 0 != n ) {
 
-      y = a(n, x) * y1 + b(n + 1, x) * y2 + *first;
-      std::swap( y2, y1 );
-      std::swap( y1, y );
+      Y y = Y ( 0 );
+      Y y2 = y;
+      Y y1 = *first;
+      ++first;
       --n;
+      --last;
+      for ( ; first != last; ++first ) {
+
+        y = a(n, x) * y1 + b(n + 1, x) * y2 + *first;
+        std::swap( y2, y1 );
+        std::swap( y1, y );
+        --n;
+      }
+      return b(1, x) * f0 * y2 + f1 * y1 + *first * f0;
     }
-    return b(1, x) * f0 * y2 + f1 * y1 + *first * f0;
+    else {
+
+      return *first * f0;
+    }
   }
   else {
 
-    return *first;
+    return Y( 0 );
   }
 }
 
@@ -137,7 +144,7 @@ Y clenshawLegendre( Iter first, Iter last, const X& x ) {
     return - static_cast< Y >( k ) / static_cast< Y >( k + 1 );
   };
 
-  return clenshaw( first, last, a, b, 1., x, x );
+  return clenshaw( first, last, a, b, Y( 1 ), x, x );
 }
 
 /** @brief Clenshaw evaluation of a Legendre series using a range
@@ -171,7 +178,7 @@ Y clenshawChebyshev( Iter first, Iter last, const X& x ) {
     return - static_cast< Y >( 1 );
   };
 
-  return clenshaw( first, last, a, b, 1., x, x );
+  return clenshaw( first, last, a, b, Y( 1 ), x, x );
 }
 
 /** @brief Clenshaw evaluation of a Chebyshev series using a range
