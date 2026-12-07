@@ -7,6 +7,8 @@ using Catch::Matchers::WithinRel;
 #include "scion/math/InterpolationTable.hpp"
 
 // other includes
+#include "scion/math/Integrate.hpp"
+#include "scion/math/CumulativeIntegrate.hpp"
 
 // includes for test result generation
 // #include <iostream>
@@ -202,10 +204,12 @@ SCENARIO( "InterpolationTable" ) {
 
       THEN( "the group integrals are calculated correctly" ) {
 
+        // multigroup data is no longer calculated internally but we leave the test here
+
         ConstantWeightFunction constant( 1. );
         std::vector< double > groups = { 0., 1., 2.5, 4., 5. };
 
-        auto integrals = chunk.integrate( constant, groups );
+        auto integrals = math::integrate( groups, constant, chunk );
         CHECK( 4 == integrals.size() );
         CHECK_THAT( 0.   , WithinRel( integrals[0] ) );
         CHECK_THAT( 4.875, WithinRel( integrals[1] ) );
@@ -938,10 +942,12 @@ SCENARIO( "InterpolationTable" ) {
 
       THEN( "the group integrals are calculated correctly" ) {
 
+        // multigroup data is no longer calculated internally but we leave the test here
+
         ConstantWeightFunction constant( 1. );
         std::vector< double > groups = { 0., 1., 2.5, 4., 5. };
 
-        auto integrals = chunk.integrate( constant, groups );
+        auto integrals = math::integrate( groups, constant, chunk );
         CHECK( 4 == integrals.size() );
         CHECK_THAT( 0.   , WithinRel( integrals[0] ) );
         CHECK_THAT( 5.375, WithinRel( integrals[1] ) );
@@ -1722,6 +1728,8 @@ SCENARIO( "InterpolationTable" ) {
 
       THEN( "the group integrals are calculated correctly" ) {
 
+        // multigroup data is no longer calculated internally but we leave the test here
+
         ConstantWeightFunction constant( 1. );
         std::vector< double > groups = { 0., 1., 2.5, 4., 5. };
 
@@ -1732,7 +1740,7 @@ SCENARIO( "InterpolationTable" ) {
         //                                       + integrator( functor, 2.,  2.5 ) << std::endl;
         // std::cout << std::setprecision(15) << integrator( functor, 2.5,  3. )
         //                                       + integrator( functor, 3.,  4. ) << std::endl;
-        auto integrals = chunk.integrate( constant, groups );
+        auto integrals = math::integrate( groups, constant, chunk );
         CHECK( 4 == integrals.size() );
         CHECK_THAT( 0.   , WithinRel( integrals[0] ) );
         CHECK_THAT( 4.85730244815519, WithinRel( integrals[1] ) );
@@ -2086,6 +2094,8 @@ SCENARIO( "InterpolationTable" ) {
 
       THEN( "the group integrals are calculated correctly" ) {
 
+        // multigroup data is no longer calculated internally but we leave the test here
+
         ConstantWeightFunction constant( 1. );
         std::vector< double > groups = { 0., 1., 2.5, 4., 5. };
 
@@ -2096,7 +2106,7 @@ SCENARIO( "InterpolationTable" ) {
         //                                       + integrator( functor, 2.,  2.5 ) << std::endl;
         // std::cout << std::setprecision(15) << integrator( functor, 2.5,  3. )
         //                                       + integrator( functor, 3.,  4. ) << std::endl;
-        auto integrals = chunk.integrate( constant, groups );
+        auto integrals = math::integrate( groups, constant, chunk );
         CHECK( 4 == integrals.size() );
         CHECK_THAT( 0.   , WithinRel( integrals[0] ) );
         CHECK_THAT( 5.35730244815519, WithinRel( integrals[1] ) );
