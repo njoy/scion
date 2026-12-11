@@ -38,9 +38,9 @@ namespace linearisation {
      *  @param[in] yLeft        the left value on the y interval
      *  @param[in] yRight       the right value on the y interval
      */
-    Y operator()( const Y& trial, const Y& reference,
-                  const X& xLeft, const X& xRight,
-                  const Y& yLeft, const Y& yRight ) const {
+    bool operator()( const Y& trial, const Y& reference,
+                     const X& xLeft, const X& xRight,
+                     const Y& yLeft, const Y& yRight ) const {
 
       return static_cast< const Derived* >( this )->hasConverged( trial, reference,
                                                                   xLeft, xRight,

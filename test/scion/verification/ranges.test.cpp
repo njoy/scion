@@ -22,7 +22,44 @@ SCENARIO( "verification ranges" ) {
     std::vector< double > notunique = { 1., 2., 2., 3. };
     std::vector< double > same = { 1., 1., 1., 1. };
 
-    WHEN( "the verification functions are called" ) {
+    WHEN( "the verification functions are called using iterators" ) {
+
+      THEN( "the right result is returned" ) {
+
+        CHECK( true == verification::isAtLeastOfSize( size1.begin(), size1.end(), 1 ) );
+        CHECK( false == verification::isAtLeastOfSize( size1.begin(), size1.end(), 2 ) );
+        CHECK( true == verification::isAtLeastOfSize( size2.begin(), size2.end(), 1 ) );
+        CHECK( true == verification::isAtLeastOfSize( size2.begin(), size2.end(), 2 ) );
+
+        CHECK( true == verification::isEmpty( empty.begin(), empty.end() ) );
+        CHECK( false == verification::isEmpty( size1.begin(), size1.end() ) );
+
+        CHECK( true == verification::isSorted( empty.begin(), empty.end() ) );
+        CHECK( true == verification::isSorted( size1.begin(), size1.end() ) );
+        CHECK( true == verification::isSorted( sorted.begin(), sorted.end() ) );
+        CHECK( false == verification::isSorted( unsorted.begin(), unsorted.end() ) );
+
+        CHECK( true == verification::isUnique( empty.begin(), empty.end() ) );
+        CHECK( true == verification::isUnique( size1.begin(), size1.end() ) );
+        CHECK( true == verification::isUnique( unique.begin(), unique.end() ) );
+        CHECK( false == verification::isUnique( notunique.begin(), notunique.end() ) );
+
+        CHECK( false == verification::isAllSameElement( unique.begin(), unique.end() ) );
+        CHECK( true == verification::isAllSameElement( same.begin(), same.end() ) );
+
+        CHECK( true == verification::isAllLargerThan( unsorted.begin(), unsorted.end(), 0 ) );
+        CHECK( false == verification::isAllLargerThan( unsorted.begin(), unsorted.end(), 1. ) );
+        CHECK( true == verification::isAllLargerThanOrEqualTo( unsorted.begin(), unsorted.end(), 0 ) );
+        CHECK( true == verification::isAllLargerThanOrEqualTo( unsorted.begin(), unsorted.end(), 1 ) );
+
+        CHECK( true == verification::isAllLessThan( unsorted.begin(), unsorted.end(), 4 ) );
+        CHECK( false == verification::isAllLessThan( unsorted.begin(), unsorted.end(), 3. ) );
+        CHECK( true == verification::isAllLessThanOrEqualTo( unsorted.begin(), unsorted.end(), 4 ) );
+        CHECK( true == verification::isAllLessThanOrEqualTo( unsorted.begin(), unsorted.end(), 3 ) );
+      } // THEN
+    } // WHEN
+
+    WHEN( "the verification functions are called using ranges" ) {
 
       THEN( "the right result is returned" ) {
 

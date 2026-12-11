@@ -29,15 +29,14 @@ namespace linearisation {
       public SplitBase< RelativeErrorSplit< X, Function, FirstDerivative,
                                             SecondDerivative, Y >, X, Y > {
 
-    /* friend declarations */
-
-    friend class SplitBase< RelativeErrorSplit< X, Function, FirstDerivative,
-                                                 SecondDerivative, Y >, X, Y >;
-
     /* type aliases */
 
     using Parent = SplitBase< RelativeErrorSplit< X, Function, FirstDerivative,
                                                    SecondDerivative, Y >, X, Y >;
+
+    /* friend declarations */
+
+    friend Parent;
 
     /* fields */
 
@@ -61,7 +60,7 @@ namespace linearisation {
     X split( const X& xLeft, const X& xRight,
              const Y& yLeft, const Y& yRight ) const {
 
-      const X midpoint = 0.5 * ( xLeft + xRight );
+      const X midpoint = xLeft + 0.5 * ( xRight - xLeft );
       const Y slope = ( yRight - yLeft ) / ( xRight - xLeft );
       const Y intercept = yLeft - slope * xLeft;
 

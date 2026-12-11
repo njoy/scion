@@ -2,6 +2,7 @@
 #define NJOY_SCION_LINEARISATION_TOLERANCECONVERGENCE
 
 // system includes
+#include <algorithm>
 #include <cmath>
 
 // other includes
@@ -25,13 +26,13 @@ namespace linearisation {
   template< typename X, typename Y = X >
   class ToleranceConvergence : public ConvergenceBase< ToleranceConvergence< X, Y >, X, Y > {
 
-    /* friend declarations */
-
-    friend class ConvergenceBase< ToleranceConvergence< X, Y >, X, Y >;
-
     /* type aliases */
 
     using Parent = ConvergenceBase< ToleranceConvergence< X, Y >, X, Y >;
+
+    /* friend declarations */
+
+    friend Parent;
 
     /* fields */
 

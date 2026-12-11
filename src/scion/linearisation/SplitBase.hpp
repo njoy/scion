@@ -2,6 +2,7 @@
 #define NJOY_SCION_LINEARISATION_SPLITBASE
 
 // system includes
+#include <cassert>
 
 // other includes
 
@@ -16,7 +17,7 @@ namespace linearisation {
    *  For splitting the panel in the Lineariser, the following signature function
    *  is used:
    *
-   *    bool operator()( xLeft, xRight, yLeft, yRight )
+   *    X operator()( xLeft, xRight, yLeft, yRight )
    */
   template< typename Derived, typename X, typename Y = X >
   class SplitBase  {
@@ -24,6 +25,7 @@ namespace linearisation {
   protected:
 
     /* constructor */
+
     SplitBase() = default;
 
   public:
@@ -39,8 +41,12 @@ namespace linearisation {
     X operator()( const X& xLeft, const X& xRight,
                   const Y& yLeft, const Y& yRight ) const {
 
-      return static_cast< const Derived* >( this )->split( xLeft, xRight,
-                                                           yLeft, yRight );
+      assert( xLeft < xRight );
+      const X point = static_cast< const Derived* >( this )->split( xLeft, xRight,
+                                                                    yLeft, yRight );
+
+      assert( xLeft <= point && point <= xRight );
+      return point;
     }
   };
 

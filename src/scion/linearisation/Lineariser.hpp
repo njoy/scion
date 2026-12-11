@@ -2,12 +2,15 @@
 #define NJOY_SCION_LINEARISATION_LINEARISER
 
 // system includes
+#include <cassert>
 #include <functional>
+#include <iterator>
 #include <utility>
 #include <vector>
 
 // other includes
 #include "scion/interpolation/LinearLinear.hpp"
+#include "scion/verification/ranges.hpp"
 
 namespace njoy {
 namespace scion {
@@ -30,9 +33,9 @@ namespace linearisation {
    *  MidpointSplit functor that simply splits the panel in the middle). The
    *  convergence functor is then used to verify whether or not the original
    *  panel has converged (e.g. the ToleranceConvergence functor that verifies
-   *  if the function value is withing a given tolerance of the interpolated
-   *  value at a point). If not, linearisation continues with the right panel
-   *  and the left panel is stored for later use.
+   *  if the function value is within a given tolerance of the interpolated
+   *  value at a point). If not, linearisation continues with the left panel
+   *  and the right panel is stored for later use.
    *
    *  The Lineariser uses a generic convergence test and split function. The
    *  ConvergenceBase and SplitBase classes respectively provide the interface
@@ -74,8 +77,8 @@ namespace linearisation {
             break;
           }
 
-          std::swap( xLeft, xRight );
-          std::swap( yLeft, yRight );
+          xLeft = xRight;
+          yLeft = yRight;
           xRight = this->xbuffer_.back();
           yRight = this->ybuffer_.back();
           this->xbuffer_.pop_back();
@@ -118,6 +121,8 @@ namespace linearisation {
     template< typename Iter, typename Functor, typename Convergence, typename Split >
     void operator()( Iter first, Iter last, Functor&& functor,
                      Convergence&& convergence, Split&& split ) {
+
+      assert( verification::isAtLeastOfSize( first, last, 2 ) );
 
       X xLeft = *first;
       Y yLeft = functor( xLeft );

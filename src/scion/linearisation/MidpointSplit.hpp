@@ -17,11 +17,13 @@ namespace linearisation {
   template< typename X, typename Y = X >
   class MidpointSplit : public SplitBase< MidpointSplit< X, Y >, X, Y > {
 
-    /* friend declarations */
-    friend class SplitBase< MidpointSplit< X, Y >, X, Y >;
-
     /* type aliases */
+
     using Parent = SplitBase< MidpointSplit< X, Y >, X, Y >;
+
+    /* friend declarations */
+
+    friend Parent;
 
     /* interface implementation functions */
 
@@ -36,12 +38,13 @@ namespace linearisation {
     X split( const X& xLeft, const X& xRight,
              const Y&,       const Y& ) const {
 
-      return 0.5 * ( xLeft + xRight );
+      return xLeft + 0.5 * ( xRight - xLeft );
     }
 
   public:
 
     /* constructor */
+
     MidpointSplit() = default;
 
     /* methods */
