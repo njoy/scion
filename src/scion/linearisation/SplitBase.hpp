@@ -18,6 +18,8 @@ namespace linearisation {
    *  is used:
    *
    *    X operator()( xLeft, xRight, yLeft, yRight )
+   *
+   *  A split function must always return a point strictly inside the open interval.
    */
   template< typename Derived, typename X, typename Y = X >
   class SplitBase  {
@@ -45,7 +47,7 @@ namespace linearisation {
       const X point = static_cast< const Derived* >( this )->split( xLeft, xRight,
                                                                     yLeft, yRight );
 
-      assert( xLeft <= point && point <= xRight );
+      assert( xLeft < point && point < xRight );
       return point;
     }
   };
