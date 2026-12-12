@@ -9,6 +9,8 @@ using Catch::Matchers::WithinRel;
 // other includes
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <vector>
 #include "scion/linearisation/ToleranceConvergence.hpp"
 #include "scion/linearisation/MidpointSplit.hpp"
 
@@ -39,6 +41,8 @@ SCENARIO( "Lineariser" ) {
 
         linearisation::Lineariser linearise( x, y );
         linearise( grid.begin(), grid.end(), functor, convergence, split );
+
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
 
         CHECK( 9 == x.size() );
         CHECK( 9 == y.size() );
@@ -71,6 +75,8 @@ SCENARIO( "Lineariser" ) {
 
         linearisation::Lineariser linearise( x, y );
         linearise( grid, functor, convergence, split );
+
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
 
         CHECK( 9 == x.size() );
         CHECK( 9 == y.size() );
@@ -109,6 +115,8 @@ SCENARIO( "Lineariser" ) {
         linearisation::Lineariser linearise( x, y );
         linearise( grid.begin(), grid.end(), functor, convergence, split );
 
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
+
         CHECK( 11 == x.size() );
         CHECK( 11 == y.size() );
 
@@ -144,6 +152,8 @@ SCENARIO( "Lineariser" ) {
 
         linearisation::Lineariser linearise( x, y );
         linearise( grid, functor, convergence, split );
+
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
 
         CHECK( 11 == x.size() );
         CHECK( 11 == y.size() );
@@ -188,6 +198,8 @@ SCENARIO( "Lineariser" ) {
         linearisation::Lineariser linearise( x, y );
         linearise( grid.begin(), grid.end(), values.begin(), functor, convergence, split );
 
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
+
         CHECK( 11 == x.size() );
         CHECK( 11 == y.size() );
 
@@ -223,6 +235,8 @@ SCENARIO( "Lineariser" ) {
 
         linearisation::Lineariser linearise( x, y );
         linearise( grid, values, functor, convergence, split );
+
+        CHECK( 0 == linearise.numberUnresolvedPanels() );
 
         CHECK( 11 == x.size() );
         CHECK( 11 == y.size() );

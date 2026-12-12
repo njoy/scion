@@ -4,8 +4,10 @@
 // system includes
 #include <cassert>
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <iterator>
+#include <limits>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -45,6 +47,23 @@ namespace linearisation {
    *  The Lineariser uses a generic convergence test and split function. The
    *  ConvergenceBase and SplitBase classes respectively provide the interface
    *  to be implemented by functor objects to be compatible with the Lineariser.
+   *
+   *  To protect against runaway splitting (e.g. at a discontinuity where the
+   *  convergence can never be satisfied), the Lineariser checks a resolution
+   *  limit:
+   *
+   *    xRight - xLeft <= resolution * scale
+   *
+   *  The default resolution is 100 times the machine epsilon. For a panel that
+   *  does not contain zero, the scale is the largest of abs( xLeft ) and
+   *  abs( xRight ). For a panel that contains zero (xLeft <= 0 <= xRight), the
+   *  scale is the width of the panel. On a panel that contains zero, the function
+   *  cannot be resolved below resolution times the width of the initial panel
+   *  (if a smaller resolution is required, additional points near zero should be
+   *  added to the initial grid.
+   *
+   *  The number of panels accepted by the resolution check is counted for
+   *  diagnoses purposes. A well-behaved function should have zero panels.
    */
   template < typename XContainer, typename YContainer = XContainer >
   class Lineariser {
@@ -53,6 +72,7 @@ namespace linearisation {
 
     using X = typename std::decay< typename XContainer::value_type >::type;
     using Y = typename std::decay< typename YContainer::value_type >::type;
+    using T = decltype( std::declval< X >() / std::declval< X >() );
 
     /* fields */
 
@@ -61,19 +81,49 @@ namespace linearisation {
     std::vector< X > xbuffer_;
     std::vector< Y > ybuffer_;
 
-    /* auxiliary function */
+    T resolution_;
+    std::size_t unresolved_;
+
+    /* auxiliary functions */
 
     template< typename Functor, typename Convergence, typename Split >
     void panel( X xLeft, X xRight, Y yLeft, Y yRight,
             	  Functor&& functor, Convergence&& criterion, Split&& split ) {
 
+      const X width = xRight - xLeft;
+
       while ( true ) {
 
-        const X point = split( xLeft, xRight, yLeft, yRight );
-        const Y trial = interpolation::linlin( point, xLeft, xRight, yLeft, yRight );
-        const Y reference = functor( point );
+        bool accept = false;
+        const X scale = ( xLeft <= X( 0 ) ) && ( X( 0 ) <= xRight )
+                        ? width
+                        : std::max( std::abs( xLeft ), std::abs( xRight ) );
 
-        if ( criterion( trial, reference, xLeft, xRight, yLeft, yRight ) ) {
+        if ( xRight - xLeft <= this->resolution() * scale ) {
+
+          accept = true;
+          ++this->unresolved_;
+        }
+        else {
+
+          const X point = split( xLeft, xRight, yLeft, yRight );
+          const Y trial = interpolation::linlin( point, xLeft, xRight, yLeft, yRight );
+          const Y reference = functor( point );
+
+          if ( criterion( trial, reference, xLeft, xRight, yLeft, yRight ) ) {
+
+            accept = true;
+          }
+          else {
+
+            this->xbuffer_.push_back( xRight );
+            this->ybuffer_.push_back( yRight );
+            xRight = point;
+            yRight = reference;
+          }
+        }
+
+        if ( accept ) {
 
           this->x_.get().push_back( xLeft );
           this->y_.get().push_back( yLeft );
@@ -89,13 +139,6 @@ namespace linearisation {
           this->xbuffer_.pop_back();
           this->ybuffer_.pop_back();
         }
-        else {
-
-          this->xbuffer_.push_back( xRight );
-          this->ybuffer_.push_back( yRight );
-          xRight = point;
-          yRight = reference;
-        }
       }
     }
 
@@ -106,13 +149,32 @@ namespace linearisation {
     /**
      *  @brief Constructor
      *
-     *  @param x   a reference to the container where the x values are to be stored
-     *  @param y   a reference to the container where the y values are to be stored
+     *  @param x            a reference to the container where the x values are to be stored
+     *  @param y            a reference to the container where the y values are to be stored
+     *  @param resolution   the relative resolution limit (default is 100 times the machine epsilon)
      */
-    Lineariser( XContainer& x, YContainer& y ) :
-      x_( x ), y_( y ), xbuffer_(), ybuffer_() {}
+    Lineariser( XContainer& x, YContainer& y,
+                const T& resolution = T( 100 ) * std::numeric_limits< T >::epsilon() ) :
+      x_( x ), y_( y ), xbuffer_(), ybuffer_(),
+      resolution_( resolution ), unresolved_( 0 ) {}
 
     /* methods */
+
+    /**
+     *  @brief Return the relative resolution limit
+     */
+    const T& resolution() const noexcept {
+
+      return this->resolution_;
+    }
+
+    /**
+     *  @brief Return the number of accepted panels through the resolution limit
+     */
+    std::size_t numberUnresolvedPanels() const noexcept {
+
+      return this->unresolved_;
+    }
 
     /**
      *  @brief Linearise a function
@@ -134,6 +196,8 @@ namespace linearisation {
       assert( verification::isAtLeastOfSize( xFirst, xLast, 2 ) );
       assert( verification::isSorted( xFirst, xLast ) );
       assert( verification::isUnique( xFirst, xLast ) );
+
+      this->unresolved_ = 0;
 
       X xLeft = *xFirst;
       Y yLeft = *yFirst;
