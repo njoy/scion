@@ -74,6 +74,7 @@ add_cpp_test( scion.linearisation.MidpointSplit             scion/linearisation/
 add_cpp_test( scion.linearisation.AbsoluteErrorSplit        scion/linearisation/AbsoluteErrorSplit.test.cpp )
 add_cpp_test( scion.linearisation.RelativeErrorSplit        scion/linearisation/RelativeErrorSplit.test.cpp )
 add_cpp_test( scion.linearisation.ToleranceConvergence      scion/linearisation/ToleranceConvergence.test.cpp )
+add_cpp_test( scion.linearisation.IntegralConvergence       scion/linearisation/IntegralConvergence.test.cpp )
 add_cpp_test( scion.math.ChebyshevApproximation             scion/math/ChebyshevApproximation.test.cpp )
 add_cpp_test( scion.math.ChebyshevSeries                    scion/math/ChebyshevSeries.test.cpp )
 add_cpp_test( scion.math.WeightFunctionBase                 scion/math/WeightFunctionBase.test.cpp )
