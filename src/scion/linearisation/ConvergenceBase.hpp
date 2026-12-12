@@ -42,6 +42,11 @@ namespace linearisation {
                      const X& xLeft, const X& xRight,
                      const Y& yLeft, const Y& yRight ) const {
 
+      if ( trial == reference ) {
+
+        return true;
+      }
+
       return static_cast< const Derived* >( this )->hasConverged( trial, reference,
                                                                   xLeft, xRight,
                                                                   yLeft, yRight );

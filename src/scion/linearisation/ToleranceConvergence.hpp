@@ -57,11 +57,6 @@ namespace linearisation {
                        const X&      , const X&          ,
                        const Y&      , const Y&            ) const {
 
-      if ( trial == reference ) {
-
-        return true;
-      }
-
       const auto diff = std::abs( trial - reference );
       const auto norm = std::abs( reference );
       return diff < std::max( this->tolerance() * norm, this->threshold() );
