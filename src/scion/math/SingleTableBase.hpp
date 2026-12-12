@@ -278,6 +278,7 @@ namespace math {
       std::vector< Y > y;
       linearisation::Lineariser lineariser( x, y );
       lineariser( this->x(),
+                  this->y(),
                   *this,
                   std::forward< Convergence >( convergence ),
                   linearisation::MidpointSplit< X, Y >() );
