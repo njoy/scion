@@ -3,12 +3,16 @@
 
 // system includes
 #include <cassert>
+#include <algorithm>
 #include <functional>
 #include <iterator>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 // other includes
+#include "tools/std20/iterator.hpp"
+#include "tools/std20/ranges.hpp"
 #include "scion/interpolation/LinearLinear.hpp"
 #include "scion/verification/ranges.hpp"
 
@@ -26,7 +30,8 @@ namespace linearisation {
    *  linearised is either always above or below the linear interpolation over
    *  the panel. A good first guess for this initial grid would be the minima,
    *  maxima and inflection points of the function (i.e. the roots of the first
-   *  and second derivative of the function).
+   *  and second derivative of the function). The initial grid must be sorted
+   *  and must not contain duplicate values.
    *
    *  During the linearisation process, a panel is subdivided into a new left
    *  and right panel using the user-provided split functor (e.g. the
@@ -112,30 +117,38 @@ namespace linearisation {
     /**
      *  @brief Linearise a function
      *
-     *  @param[in] first         the iterator to the beginning of the initial grid
-     *  @param[in] last          the iterator to the end of the initial grid
+     *  @param[in] xFirst        the iterator to the beginning of the initial x values
+     *  @param[in] xLast         the iterator to the end of the initial x values
+     *  @param[in] yFirst        the iterator to the beginning of the initial y values
      *  @param[in] functor       the function to linearise
      *  @param[in] convergence   the convergence criterion functor
      *  @param[in] split         the panel splitting functor
      */
-    template< typename Iter, typename Functor, typename Convergence, typename Split >
-    void operator()( Iter first, Iter last, Functor&& functor,
+    template< typename XIter, typename YIter,
+              typename Functor, typename Convergence, typename Split,
+              typename std::enable_if_t< tools::std20::forward_iterator< XIter > &&
+                                         tools::std20::forward_iterator< YIter >, bool > = true >
+    void operator()( XIter xFirst, XIter xLast, YIter yFirst, Functor&& functor,
                      Convergence&& convergence, Split&& split ) {
 
-      assert( verification::isAtLeastOfSize( first, last, 2 ) );
+      assert( verification::isAtLeastOfSize( xFirst, xLast, 2 ) );
+      assert( verification::isSorted( xFirst, xLast ) );
+      assert( verification::isUnique( xFirst, xLast ) );
 
-      X xLeft = *first;
-      Y yLeft = functor( xLeft );
-      ++first;
+      X xLeft = *xFirst;
+      Y yLeft = *yFirst;
+      ++xFirst;
+      ++yFirst;
 
       X xRight = xLeft;
       Y yRight = yLeft;
 
-      while ( first != last ) {
+      while ( xFirst != xLast ) {
 
-        xRight = *first;
-        yRight = functor( xRight );
-        ++first;
+        xRight = *xFirst;
+        yRight = *yFirst;
+        ++xFirst;
+        ++yFirst;
 
         this->panel( xLeft, xRight, yLeft, yRight,
                      std::forward< Functor >( functor ),
@@ -156,16 +169,64 @@ namespace linearisation {
     /**
      *  @brief Linearise a function
      *
-     *  @param[in] grid          the initial grid
+     *  @param[in] xFirst        the iterator to the beginning of the initial x values
+     *  @param[in] xLast         the iterator to the end of the initial x values
      *  @param[in] functor       the function to linearise
      *  @param[in] convergence   the convergence criterion functor
      *  @param[in] split         the panel splitting functor
      */
-    template< typename Range, typename Functor, typename Convergence, typename Split >
-    void operator()( const Range& grid, Functor&& functor,
+    template< typename XIter, typename Functor, typename Convergence, typename Split,
+              typename std::enable_if_t< tools::std20::forward_iterator< XIter >, bool > = true >
+    void operator()( XIter xFirst, XIter xLast, Functor&& functor,
                      Convergence&& convergence, Split&& split ) {
 
-      ( *this )( grid.begin(), grid.end(),
+      std::vector< Y > values( std::distance( xFirst, xLast ) );
+      std::transform( xFirst, xLast, values.begin(), [&] ( const X& x ) { return functor( x ); } );
+
+      ( *this )( xFirst, xLast, values.begin(),
+                 std::forward< Functor >( functor ),
+                 std::forward< Convergence >( convergence ),
+                 std::forward< Split >( split ) );
+    }
+
+    /**
+     *  @brief Linearise a function
+     *
+     *  @param[in] x             the initial x grid
+     *  @param[in] functor       the function to linearise
+     *  @param[in] convergence   the convergence criterion functor
+     *  @param[in] split         the panel splitting functor
+     */
+    template< typename XRange, typename Functor, typename Convergence, typename Split,
+              typename std::enable_if_t< tools::std20::range< XRange >, bool > = true >
+    void operator()( const XRange& x, Functor&& functor,
+                     Convergence&& convergence, Split&& split ) {
+
+      ( *this )( x.begin(), x.end(),
+                 std::forward< Functor >( functor ),
+                 std::forward< Convergence >( convergence ),
+                 std::forward< Split >( split ) );
+    }
+
+    /**
+     *  @brief Linearise a function
+     *
+     *  @param[in] x             the initial x grid
+     *  @param[in] y             the initial y values
+     *  @param[in] functor       the function to linearise
+     *  @param[in] convergence   the convergence criterion functor
+     *  @param[in] split         the panel splitting functor
+     */
+    template< typename XRange, typename YRange, typename Functor,
+              typename Convergence, typename Split,
+              typename std::enable_if_t< tools::std20::range< XRange > &&
+                                         tools::std20::range< YRange >, bool > = true >
+    void operator()( const XRange& x, const YRange& y, Functor&& functor,
+                     Convergence&& convergence, Split&& split ) {
+
+      assert( verification::isSameSize( x, y ) );
+
+      ( *this )( x.begin(), x.end(), y.begin(),
                  std::forward< Functor >( functor ),
                  std::forward< Convergence >( convergence ),
                  std::forward< Split >( split ) );
