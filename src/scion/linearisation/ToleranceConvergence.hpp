@@ -2,7 +2,9 @@
 #define NJOY_SCION_LINEARISATION_TOLERANCECONVERGENCE
 
 // system includes
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 // other includes
 #include "scion/linearisation/ConvergenceBase.hpp"
@@ -13,7 +15,7 @@ namespace linearisation {
 
   /**
    *  @class
-   *  @brief A convergence functor using a single tolerance
+   *  @brief A convergence functor
    *
    *  This functor class can be used to ensure convergence of the linearisation
    *  process using a relative tolerance criterion, normalized by the reference
@@ -25,17 +27,18 @@ namespace linearisation {
   template< typename X, typename Y = X >
   class ToleranceConvergence : public ConvergenceBase< ToleranceConvergence< X, Y >, X, Y > {
 
-    /* friend declarations */
-
-    friend class ConvergenceBase< ToleranceConvergence< X, Y >, X, Y >;
-
     /* type aliases */
 
     using Parent = ConvergenceBase< ToleranceConvergence< X, Y >, X, Y >;
+    using T = decltype( std::declval< Y >() / std::declval< Y >() );
+
+    /* friend declarations */
+
+    friend Parent;
 
     /* fields */
 
-    Y tolerance_;
+    T tolerance_;
     Y threshold_;
 
     /* auxiliary function */
@@ -54,11 +57,6 @@ namespace linearisation {
                        const X&      , const X&          ,
                        const Y&      , const Y&            ) const {
 
-      if ( trial == reference ) {
-
-        return true;
-      }
-
       const auto diff = std::abs( trial - reference );
       const auto norm = std::abs( reference );
       return diff < std::max( this->tolerance() * norm, this->threshold() );
@@ -71,25 +69,25 @@ namespace linearisation {
     /**
      *  @brief Constructor
      *
-     *  @param tolerance   the linearisation tolerance
+     *  @param tolerance   the relative linearisation tolerance
      *  @param threshold   the lowest allowed absolute difference
      */
-    ToleranceConvergence( const Y& tolerance = Y( 0.001 ),
+    ToleranceConvergence( const T& tolerance = T( 0.001 ),
                           const Y& threshold = Y( 1e-10 ) ) :
       tolerance_( tolerance ), threshold_( threshold ) {}
 
     /* methods */
 
     /**
-     *  @brief Return the linearisation tolerance
+     *  @brief Return the relative linearisation tolerance
      */
-    const Y& tolerance() const {
+    const T& tolerance() const {
 
       return this->tolerance_;
     }
 
     /**
-     *  @brief Return the linearisation threshold
+     *  @brief Return the absolute linearisation threshold
      */
     const Y& threshold() const {
 

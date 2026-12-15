@@ -65,7 +65,7 @@ class ToleranceConvergence:
     are considered converged if:
       abs( trial - reference ) < threshold
     """
-    def __call__(self, trial: float, reference: float, xLeft: float, xRight: float, yLeft: float, yRight: float) -> float:
+    def __call__(self, trial: float, reference: float, xLeft: float, xRight: float, yLeft: float, yRight: float) -> bool:
         """
         Test the convergence of the linearisation
         
