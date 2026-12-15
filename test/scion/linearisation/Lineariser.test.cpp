@@ -16,7 +16,6 @@ using Catch::Matchers::WithinRel;
 #include "scion/linearisation/MidpointSplit.hpp"
 #include "scion/integration/integral.hpp"
 #include "scion/integration/LinearLinear.hpp"
-#include <iostream>
 
 // convenience typedefs
 using namespace njoy::scion;
@@ -303,30 +302,36 @@ SCENARIO( "Lineariser" ) {
     // lin-lin panel integrator
     integration::LinearLinear integrator;
 
-    std::vector< double > xtol, ytol;
-    linearisation::Lineariser tollinearise( xtol, ytol );
-    tollinearise( grid, functor, tolerance, split );
+    WHEN( "linearising the gaussian for integration" ) {
 
-    const double tolintegral = integration::integral( xtol.begin(), xtol.end(), ytol.begin(), integrator );
+      THEN( "the IntegralConvergence does it with less points" ) {
 
-    CHECK( 0 == tollinearise.numberUnresolvedPanels() );
-
-    CHECK( 584 == xtol.size() );
-    CHECK( 584 == xtol.size() );
-
-    CHECK( std::abs( tolintegral - exact ) <= 2. * norm * 0.001 );
-
-    std::vector< double > xint, yint;
-    linearisation::Lineariser intlinearise( xint, yint );
-    intlinearise( grid, functor, integral, split );
-
-    const double intintegral = integration::integral( xint.begin(), xint.end(), yint.begin(), integrator );
-
-    CHECK( 0 == intlinearise.numberUnresolvedPanels() );
-
-    CHECK( 178 == xint.size() );
-    CHECK( 178 == yint.size() );
-
-    CHECK( std::abs( intintegral - exact ) <= 2. * norm * 0.001 );
+        std::vector< double > xtol, ytol;
+        linearisation::Lineariser tollinearise( xtol, ytol );
+        tollinearise( grid, functor, tolerance, split );
+    
+        const double tolintegral = integration::integral( xtol.begin(), xtol.end(), ytol.begin(), integrator );
+    
+        CHECK( 0 == tollinearise.numberUnresolvedPanels() );
+    
+        CHECK( 584 == xtol.size() );
+        CHECK( 584 == ytol.size() );
+    
+        CHECK( std::abs( tolintegral - exact ) <= 2. * norm * 0.001 );
+    
+        std::vector< double > xint, yint;
+        linearisation::Lineariser intlinearise( xint, yint );
+        intlinearise( grid, functor, integral, split );
+    
+        const double intintegral = integration::integral( xint.begin(), xint.end(), yint.begin(), integrator );
+    
+        CHECK( 0 == intlinearise.numberUnresolvedPanels() );
+    
+        CHECK( 178 == xint.size() );
+        CHECK( 178 == yint.size() );
+    
+        CHECK( std::abs( intintegral - exact ) <= 2. * norm * 0.001 );
+      } // THEN
+    } // WHEN
   } // GIVEN
 } // SCENARIO

@@ -25,7 +25,6 @@ namespace linearisation {
    *
    *  The norm N is an estimate of the L1 norm of the function over the domain
    *  (i.e. the integral of abs( f )) and the length L is the domain length.
-   *  the length of the domain.
    *
    *  The L1 norm is used instead of the integral of the function because the
    *  integral of a function that changes sign can cancel (e.g. the integral of

@@ -60,10 +60,11 @@ namespace linearisation {
    *  scale is the width of the panel. On a panel that contains zero, the function
    *  cannot be resolved below resolution times the width of the initial panel
    *  (if a smaller resolution is required, additional points near zero should be
-   *  added to the initial grid.
+   *  added to the initial grid).
    *
    *  The number of panels accepted by the resolution check is counted for
-   *  diagnoses purposes. A well-behaved function should have zero panels.
+   *  diagnostic purposes. A well-behaved function should have zero unresolved 
+      panels.
    */
   template < typename XContainer, typename YContainer = XContainer >
   class Lineariser {
